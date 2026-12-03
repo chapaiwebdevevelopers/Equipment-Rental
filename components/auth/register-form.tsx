@@ -24,7 +24,7 @@ import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type PhotoMode = "link" | "imgbb";
-
+// check must have an uppercase letter, a lowercase letter, and a length of at least 6 characters.
 function validatePassword(password: string) {
   const hasMinLength = password.length >= 6;
   const hasUppercase = /[A-Z]/.test(password);
@@ -55,6 +55,7 @@ function isValidHttpUrl(value: string) {
 
 export function RegisterForm() {
   const router = useRouter();
+  
   const { data: session, isPending: isSessionPending } = authClient.useSession();
 
   const [name, setName] = useState("");
@@ -89,17 +90,19 @@ export function RegisterForm() {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await fetch("/api/upload/imgbb", {
+      const response = await fetch("https://api.imgbb.com/1/upload?key=8c379e8ac032d2871a6aa9b717d5c976", {
         method: "POST",
         body: formData,
       });
-
       const payload = (await response.json()) as {
-        url?: string;
+        data?: {
+          url?: string;
+        };
         error?: string;
       };
+      console.log("payload",payload)
 
-      if (!response.ok || !payload.url) {
+      if (!response.ok || !payload.data?.url) {
         const msg =
           payload.error ||
           "Could not upload photo to ImgBB. Try pasting a direct image link.";
@@ -108,7 +111,7 @@ export function RegisterForm() {
         return;
       }
 
-      setPhotoUrl(payload.url);
+      setPhotoUrl(payload?.data?.url ||"");
       toast.success("Photo uploaded", "Your profile image is ready.");
     } catch {
       const msg =
