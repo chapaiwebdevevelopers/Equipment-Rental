@@ -1,16 +1,7 @@
-export type ToastVariant = "success" | "error" | "info";
-
-export interface ToastItem {
-  id: string;
-  title: string;
-  description?: string;
-  variant: ToastVariant;
-}
-
-type Listener = (toasts: ToastItem[]) => void;
+import type { ToastItem, ToastListener, ToastVariant } from "@/type";
 
 let toasts: ToastItem[] = [];
-const listeners = new Set<Listener>();
+const listeners = new Set<ToastListener>();
 
 function emit() {
   for (const listener of listeners) {
@@ -42,7 +33,7 @@ function addToast(
   return id;
 }
 
-export function subscribeToasts(listener: Listener) {
+export function subscribeToasts(listener: ToastListener) {
   listeners.add(listener);
   listener(toasts);
   return () => {

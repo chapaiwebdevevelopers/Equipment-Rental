@@ -13,6 +13,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  Store,
   Upload,
   User,
 } from "lucide-react";
@@ -20,46 +21,39 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { isValidHttpUrl, validatePassword } from "@/lib/auth/validation";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import type {
+  ImgbbApiPayload,
+  PhotoMode,
+  RegisterableRole,
+  RoleOption,
+} from "@/type";
 
-type PhotoMode = "link" | "imgbb";
-// check must have an uppercase letter, a lowercase letter, and a length of at least 6 characters.
-function validatePassword(password: string) {
-  const hasMinLength = password.length >= 6;
-  const hasUppercase = /[A-Z]/.test(password);
-  const hasLowercase = /[a-z]/.test(password);
-
-  const missing: string[] = [];
-  if (!hasMinLength) missing.push("at least 6 characters");
-  if (!hasUppercase) missing.push("an uppercase letter");
-  if (!hasLowercase) missing.push("a lowercase letter");
-
-  return {
-    hasMinLength,
-    hasUppercase,
-    hasLowercase,
-    isValid: hasMinLength && hasUppercase && hasLowercase,
-    missing,
-  };
-}
-
-function isValidHttpUrl(value: string) {
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+const ROLE_OPTIONS: RoleOption[] = [
+  {
+    value: "customer",
+    label: "Customer",
+    description: "Rent tools & gear",
+    icon: User,
+  },
+  {
+    value: "owner",
+    label: "Owner",
+    description: "List equipment for rent",
+    icon: Store,
+  },
+];
 
 export function RegisterForm() {
   const router = useRouter();
-  
+
   const { data: session, isPending: isSessionPending } = authClient.useSession();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<RegisterableRole>("customer");
   const [photoMode, setPhotoMode] = useState<PhotoMode>("link");
   const [photoUrl, setPhotoUrl] = useState("");
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
@@ -94,24 +88,18 @@ export function RegisterForm() {
         method: "POST",
         body: formData,
       });
-      const payload = (await response.json()) as {
-        data?: {
-          url?: string;
-        };
-        error?: string;
-      };
-      console.log("payload",payload)
+      const payload = (await response.json()) as ImgbbApiPayload;
 
       if (!response.ok || !payload.data?.url) {
         const msg =
-          payload.error ||
+          payload.error?.message ||
           "Could not upload photo to ImgBB. Try pasting a direct image link.";
         setErrorMessage(msg);
         toast.error("Photo upload failed", msg);
         return;
       }
 
-      setPhotoUrl(payload?.data?.url ||"");
+      setPhotoUrl(payload.data.url);
       toast.success("Photo uploaded", "Your profile image is ready.");
     } catch {
       const msg =
@@ -124,27 +112,29 @@ export function RegisterForm() {
     }
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setErrorMessage(null);
+  const handleSignUp = async (payload: Record<string, FormDataEntryValue>) => {
+    const rawName = String(payload.name ?? "").trim();
+    const rawEmail = String(payload.email ?? "").trim();
+    const rawPhoto = String(payload.photo ?? "").trim();
+    const rawPassword = String(payload.password ?? "");
+    const selectedRole: RegisterableRole =
+      payload.role === "owner" ? "owner" : "customer";
 
-    const trimmedEmail = email.trim();
-
-    if (!trimmedName) {
+    if (!rawName) {
       const msg = "Please enter your full name.";
       setErrorMessage(msg);
       toast.error("Registration error", msg);
       return;
     }
 
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
       const msg = "Please enter a valid email address.";
       setErrorMessage(msg);
       toast.error("Registration error", msg);
       return;
     }
 
-    if (trimmedPhoto && !isValidHttpUrl(trimmedPhoto)) {
+    if (rawPhoto && !isValidHttpUrl(rawPhoto)) {
       const msg =
         "Please enter a valid image URL starting with http:// or https://.";
       setErrorMessage(msg);
@@ -152,8 +142,9 @@ export function RegisterForm() {
       return;
     }
 
-    if (!passwordChecks.isValid) {
-      const msg = `Password must include ${passwordChecks.missing.join(", ")}.`;
+    const checks = validatePassword(rawPassword);
+    if (!checks.isValid) {
+      const msg = `Password must include ${checks.missing.join(", ")}.`;
       setErrorMessage(msg);
       toast.error("Password requirements not met", msg);
       return;
@@ -162,11 +153,12 @@ export function RegisterForm() {
     setIsSubmitting(true);
     try {
       const { error } = await authClient.signUp.email({
-        name: trimmedName,
-        email: trimmedEmail,
-        password,
-        image: trimmedPhoto || undefined,
-        
+        email: rawEmail,
+        password: rawPassword,
+        name: rawName,
+        image: rawPhoto || undefined,
+        role: selectedRole,
+        callbackURL: "/",
       });
 
       if (error) {
@@ -191,6 +183,13 @@ export function RegisterForm() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage(null);
+    const payload = Object.fromEntries(new FormData(event.currentTarget));
+    await handleSignUp(payload);
   }
 
   if (!isSessionPending && session?.user) {
@@ -303,6 +302,59 @@ export function RegisterForm() {
           />
         </div>
       </div>
+
+      {/* Role */}
+      <fieldset className="space-y-2">
+        <legend className="block text-sm font-medium text-[#000000] dark:text-white">
+          Account Role
+        </legend>
+        <div className="grid grid-cols-2 gap-2.5">
+          {ROLE_OPTIONS.map((option) => {
+            const Icon = option.icon;
+            const isSelected = role === option.value;
+            return (
+              <label
+                key={option.value}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-all",
+                  isSelected
+                    ? "border-[#b7555a] bg-[#b7555a]/8 ring-2 ring-[#b7555a]/20 dark:bg-[#b7555a]/15"
+                    : "border-[#d9d9d9] bg-white hover:border-[#b7555a]/50 dark:border-white/15 dark:bg-[#0d0d0d]",
+                  isSubmitting && "pointer-events-none opacity-60"
+                )}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={option.value}
+                  checked={isSelected}
+                  onChange={() => setRole(option.value)}
+                  disabled={isSubmitting}
+                  className="sr-only"
+                />
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                    isSelected
+                      ? "bg-[#b7555a] text-white"
+                      : "bg-[#d9d9d9]/40 text-[#979797] dark:bg-white/10"
+                  )}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-[#000000] dark:text-white">
+                    {option.label}
+                  </span>
+                  <span className="block truncate text-[11px] text-[#979797]">
+                    {option.description}
+                  </span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       {/* Photo (direct image link or ImgBB upload) */}
       <div className="space-y-2">

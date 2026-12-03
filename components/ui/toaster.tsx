@@ -3,13 +3,9 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
-import {
-  dismissToast,
-  subscribeToasts,
-  type ToastItem,
-  type ToastVariant,
-} from "@/lib/toast";
+import { dismissToast, subscribeToasts } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import type { ToastItem, ToastVariant } from "@/type";
 
 const VARIANT_STYLES: Record<
   ToastVariant,

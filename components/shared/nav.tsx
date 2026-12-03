@@ -75,7 +75,7 @@ export default function Navbar() {
     const { data: session, isPending } = authClient.useSession();
     const isLoggedIn = Boolean(session?.user);
     // Role is stored on the user (customer | owner | admin); dashboard routes by role server-side.
-    const role = (session?.user as { role?: string } | undefined)?.role;
+    const role = session?.user?.role;
 
     async function handleLogout() {
         setMobileOpen(false);

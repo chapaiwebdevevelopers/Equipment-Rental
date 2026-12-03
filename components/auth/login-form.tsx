@@ -17,10 +17,7 @@ import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-interface LoginFormProps {
-  callbackUrl?: string;
-}
+import type { LoginFormProps } from "@/type";
 
 export function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
   const router = useRouter();

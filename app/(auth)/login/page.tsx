@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ShieldCheck, Star, Wrench } from "lucide-react";
 
 import { LoginForm } from "@/components/auth/login-form";
+import { getSafeCallbackUrl } from "@/lib/auth/validation";
 
 export const metadata: Metadata = {
   title: "Login | Equipment Rental",
@@ -12,14 +13,6 @@ export const metadata: Metadata = {
 
 const LOGIN_EQUIPMENT_IMAGE =
   "https://images.unsplash.com/photo-1518709414768-a88981a4515d?auto=format&fit=crop&w=1200&q=85";
-
-function getSafeCallbackUrl(raw?: string | string[]): string {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
-    return "/";
-  }
-  return value;
-}
 
 export default async function LoginPage({
   searchParams,
