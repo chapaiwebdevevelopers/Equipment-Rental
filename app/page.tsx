@@ -1,15 +1,4 @@
-import Navbar from "@/components/shared/nav";
-
-import {
-    HeroBanner,
-    FeaturedEquipment,
-    Categories,
-    WhyChooseUs,
-    CustomerReviews,
-    HowItWorks,
-    TrustedOwners,
-    FaqSection,
-} from "@/components/home";
+import Header from "@/components/home/header";
 
 /**
  * Home page (public). Layout: Header + Dynamic content + Footer.
@@ -18,11 +7,11 @@ import {
 export default function Page() {
     return (
         <>
-            <Navbar />
+            
 
-            <main>
-                
-            </main>
+            
+                <Header></Header>
+            
 
             {/* Footer omitted for now */}
         </>
