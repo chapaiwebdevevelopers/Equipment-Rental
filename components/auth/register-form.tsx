@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -164,6 +163,7 @@ export function RegisterForm() {
         email: trimmedEmail,
         password,
         image: trimmedPhoto || undefined,
+        
       });
 
       if (error) {
