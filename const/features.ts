@@ -10,4 +10,4 @@ export const EQUIPMENT_CATEGORIES = [
   "Event & Staging",
 ] as const;
 
-export const RENTAL_TYPES = ["Daily", "Weekly", "Monthly"] as const;
+

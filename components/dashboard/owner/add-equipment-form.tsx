@@ -2,7 +2,6 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -20,19 +19,20 @@ import {
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { EQUIPMENT_CATEGORIES, RENTAL_TYPES } from "@/const/features";
+import { EQUIPMENT_CATEGORIES,  } from "@/const/features";
 import { isValidHttpUrl } from "@/lib/auth/validation";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type {
+  CreateEquipmentPayload,
   EquipmentCategory,
   ImgbbUploadResponse,
   PhotoMode,
   RentalType,
 } from "@/type";
+import { RENTAL_TYPES } from "@/const/required";
 
 export function AddEquipmentForm() {
-  const router = useRouter();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -97,6 +97,11 @@ export function AddEquipmentForm() {
     }
   }
 
+  async function handleAddEquipment(payload: CreateEquipmentPayload) {
+    // TODO: Connect your backend endpoint here
+    console.log("Add equipment payload:", payload);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
@@ -156,50 +161,25 @@ export function AddEquipmentForm() {
       return;
     }
 
+    const payload: CreateEquipmentPayload = {
+      name: trimmedName,
+      description: trimmedDescription,
+      category,
+      rentalPrice: parsedPrice,
+      rentalType,
+      location: trimmedLocation,
+      availableQuantity: parsedQuantity,
+      imageUrl: trimmedImageUrl,
+      termsAndConditions: trimmedTerms,
+    };
+
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/equipment", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: trimmedName,
-          description: trimmedDescription,
-          category,
-          rentalPrice: parsedPrice,
-          rentalType,
-          location: trimmedLocation,
-          availableQuantity: parsedQuantity,
-          imageUrl: trimmedImageUrl,
-          termsAndConditions: trimmedTerms,
-        }),
-      });
-
-      const payload = (await response.json()) as {
-        id?: string;
-        error?: string;
-      };
-
-      if (!response.ok) {
-        const msg =
-          payload.error || "Could not add equipment. Please try again.";
-        setErrorMessage(msg);
-        toast.error("Failed to publish equipment", msg);
-        return;
-      }
-
-      toast.success(
-        "Equipment added!",
-        `${trimmedName} is now listed for ${rentalType.toLowerCase()} rental.`
-      );
-      router.push("/dashboard/owner/equipments");
-      router.refresh();
+      await handleAddEquipment(payload);
     } catch {
-      const msg =
-        "Unable to save equipment right now. Please check your connection and try again.";
+      const msg = "Unable to submit equipment right now. Please try again.";
       setErrorMessage(msg);
-      toast.error("Failed to publish equipment", msg);
+      toast.error("Submission failed", msg);
     } finally {
       setIsSubmitting(false);
     }

@@ -1,4 +1,5 @@
-import type { EQUIPMENT_CATEGORIES, RENTAL_TYPES } from "@/const/features";
+import type { EQUIPMENT_CATEGORIES } from "@/const/features";
+import type { RENTAL_TYPES } from "@/const/required";
 
 export type EquipmentCategory = (typeof EQUIPMENT_CATEGORIES)[number];
 

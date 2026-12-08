@@ -10,7 +10,7 @@ export function isAdmin(userRole?: string | null): boolean {
 }
 
 export function canManageEquipment(userRole?: string | null): boolean {
-  return userRole === "owner" || userRole === "admin";
+  return userRole === "owner" || userRole === "admin" || userRole === "customer";
 }
 
 export function canBookEquipment(userRole?: string | null): boolean {
