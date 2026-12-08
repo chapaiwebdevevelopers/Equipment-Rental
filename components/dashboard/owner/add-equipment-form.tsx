@@ -31,6 +31,8 @@ import type {
   RentalType,
 } from "@/type";
 import { RENTAL_TYPES } from "@/const/required";
+import { addEquipment, apiMethod } from "@/app/api/actions/addequipement";
+import { useSession } from "@/lib/auth-client";
 
 export function AddEquipmentForm() {
 
@@ -56,7 +58,9 @@ export function AddEquipmentForm() {
   );
   const parsedPrice = Number(rentalPrice);
   const parsedQuantity = Number(availableQuantity);
-
+  const data = useSession()
+  const user = data?.data?.user;
+  
   async function handleImgbbUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -97,9 +101,18 @@ export function AddEquipmentForm() {
     }
   }
 
-  async function handleAddEquipment(payload: CreateEquipmentPayload) {
+  async  function  handleAddEquipment(payload: CreateEquipmentPayload) {
     // TODO: Connect your backend endpoint here
-    console.log("Add equipment payload:", payload);
+    
+    const result = await addEquipment(payload)
+    if(result.insertedId){
+      toast.success("Equipment created Successfully")
+    }
+    else {
+      toast.error("Failed to Create Equipment in database")
+    }
+    
+    
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -171,6 +184,7 @@ export function AddEquipmentForm() {
       availableQuantity: parsedQuantity,
       imageUrl: trimmedImageUrl,
       termsAndConditions: trimmedTerms,
+      ownerId: user?.id || "",
     };
 
     setIsSubmitting(true);

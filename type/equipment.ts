@@ -1,11 +1,15 @@
 import type { EQUIPMENT_CATEGORIES } from "@/const/features";
-import type { RENTAL_TYPES } from "@/const/required";
+import type { ALLMETHODS, GETMETHOD, RENTAL_TYPES } from "@/const/required";
 
 export type EquipmentCategory = (typeof EQUIPMENT_CATEGORIES)[number];
 
 export type RentalType = (typeof RENTAL_TYPES)[number];
 
 export type EquipmentStatus = "available" | "rented" | "maintenance";
+export type ALLOWEDMETHODS = (typeof ALLMETHODS)[number];
+export type  GETMETHOD = (typeof GETMETHOD)[number];
+
+
 
 export type RentalStatus =
   | "pending"
@@ -32,6 +36,7 @@ export interface EquipmentItem {
 }
 
 export interface CreateEquipmentPayload {
+  ownerId:string;
   name: string;
   description: string;
   category: EquipmentCategory;
