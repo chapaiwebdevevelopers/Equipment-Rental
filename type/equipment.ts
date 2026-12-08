@@ -1,15 +1,21 @@
-import type { EQUIPMENT_CATEGORIES } from "@/const/features";
-import type { ALLMETHODS, GETMETHOD, RENTAL_TYPES } from "@/const/required";
+import type { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from "@/const/features";
+import type {
+  ALLMETHODS,
+  EQUIPMENT_STATUSES,
+  GETMETHOD,
+  RENTAL_TYPES,
+} from "@/const/required";
 
 export type EquipmentCategory = (typeof EQUIPMENT_CATEGORIES)[number];
 
+export type EquipmentCondition = (typeof EQUIPMENT_CONDITIONS)[number];
+
 export type RentalType = (typeof RENTAL_TYPES)[number];
 
-export type EquipmentStatus = "available" | "rented" | "maintenance";
+export type EquipmentStatus = (typeof EQUIPMENT_STATUSES)[number];
+
 export type ALLOWEDMETHODS = (typeof ALLMETHODS)[number];
-export type  GETMETHOD = (typeof GETMETHOD)[number];
-
-
+export type GETMETHOD = (typeof GETMETHOD)[number];
 
 export type RentalStatus =
   | "pending"
@@ -27,6 +33,9 @@ export interface EquipmentItem {
   rentalType: RentalType;
   location: string;
   availableQuantity: number;
+  condition: EquipmentCondition;
+  brand: string;
+  model: string;
   imageUrl: string;
   termsAndConditions: string;
   status: EquipmentStatus;
@@ -36,7 +45,7 @@ export interface EquipmentItem {
 }
 
 export interface CreateEquipmentPayload {
-  ownerId:string;
+  ownerId: string;
   name: string;
   description: string;
   category: EquipmentCategory;
@@ -44,8 +53,12 @@ export interface CreateEquipmentPayload {
   rentalType: RentalType;
   location: string;
   availableQuantity: number;
+  condition: EquipmentCondition;
+  brand: string;
+  model: string;
   imageUrl: string;
   termsAndConditions: string;
+  status: EquipmentStatus;
 }
 
 export interface RentalBooking {

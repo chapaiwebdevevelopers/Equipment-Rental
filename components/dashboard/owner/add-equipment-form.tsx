@@ -6,6 +6,8 @@ import {
   AlertCircle,
   ArrowLeft,
   Boxes,
+  CheckCircle2,
+  Cpu,
   DollarSign,
   FileText,
   Image as ImageIcon,
@@ -14,53 +16,62 @@ import {
   Loader2,
   MapPin,
   PlusCircle,
+  ShieldCheck,
+  Tag,
   Upload,
   Wrench,
 } from "lucide-react";
 
+import { addEquipment } from "@/lib/actions/addequipement";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { EQUIPMENT_CATEGORIES,  } from "@/const/features";
+import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from "@/const/features";
+import { DEFAULT_EQUIPMENT_STATUS, RENTAL_TYPES } from "@/const/required";
+import { authClient } from "@/lib/auth-client";
 import { isValidHttpUrl } from "@/lib/auth/validation";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type {
   CreateEquipmentPayload,
   EquipmentCategory,
+  EquipmentCondition,
+  EquipmentStatus,
   ImgbbUploadResponse,
   PhotoMode,
   RentalType,
 } from "@/type";
-import { RENTAL_TYPES } from "@/const/required";
-import { addEquipment, apiMethod } from "@/lib/actions/addequipement";
-import { useSession } from "@/lib/auth-client";
 
 export function AddEquipmentForm() {
+  const { data: session } = authClient.useSession();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<EquipmentCategory>(
     EQUIPMENT_CATEGORIES[0]
   );
+  const [location, setLocation] = useState("");
   const [rentalPrice, setRentalPrice] = useState("");
   const [rentalType, setRentalType] = useState<RentalType>("Daily");
-  const [location, setLocation] = useState("");
   const [availableQuantity, setAvailableQuantity] = useState("1");
-  const [imageMode, setImageMode] = useState<PhotoMode>("link");
+  const [condition, setCondition] = useState<EquipmentCondition>(
+    EQUIPMENT_CONDITIONS[0]
+  );
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
+  const [imageMode, setImageMode] = useState<PhotoMode>("imgbb");
   const [imageUrl, setImageUrl] = useState("");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [termsAndConditions, setTermsAndConditions] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const status: EquipmentStatus = DEFAULT_EQUIPMENT_STATUS;
   const trimmedImageUrl = imageUrl.trim();
   const hasValidPreview = Boolean(
     trimmedImageUrl && isValidHttpUrl(trimmedImageUrl)
   );
   const parsedPrice = Number(rentalPrice);
   const parsedQuantity = Number(availableQuantity);
-  const data = useSession()
-  const user = data?.data?.user;
-  
+
   async function handleImgbbUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -101,18 +112,14 @@ export function AddEquipmentForm() {
     }
   }
 
-  async  function  handleAddEquipment(payload: CreateEquipmentPayload) {
-    // TODO: Connect your backend endpoint here
-    
-    const result = await addEquipment(payload)
-    if(result.insertedId){
-      toast.success("Equipment created Successfully")
-    }
-    else {
-      toast.error("Failed to Create Equipment in database")
-    }
-    
-    
+  async function handleAddEquipment(payload: CreateEquipmentPayload) {
+    const response = await addEquipment(payload);
+    console.log("Add equipment payload:", payload);
+    console.log("API response:", response);
+    toast.success(
+      "Equipment submitted!",
+      `${payload.name} has been submitted with ${payload.status} status.`
+    );
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -122,6 +129,8 @@ export function AddEquipmentForm() {
     const trimmedName = name.trim();
     const trimmedDescription = description.trim();
     const trimmedLocation = location.trim();
+    const trimmedBrand = brand.trim();
+    const trimmedModel = model.trim();
     const trimmedTerms = termsAndConditions.trim();
 
     if (!trimmedName) {
@@ -138,17 +147,17 @@ export function AddEquipmentForm() {
       return;
     }
 
-    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-      const msg = "Rental price must be greater than 0.";
-      setErrorMessage(msg);
-      toast.error("Invalid rental price", msg);
-      return;
-    }
-
     if (!trimmedLocation) {
       const msg = "Please enter the pickup or service location.";
       setErrorMessage(msg);
       toast.error("Missing location", msg);
+      return;
+    }
+
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      const msg = "Rental price must be greater than 0.";
+      setErrorMessage(msg);
+      toast.error("Invalid rental price", msg);
       return;
     }
 
@@ -159,9 +168,22 @@ export function AddEquipmentForm() {
       return;
     }
 
+    if (!trimmedBrand) {
+      const msg = "Please enter the equipment brand.";
+      setErrorMessage(msg);
+      toast.error("Missing brand", msg);
+      return;
+    }
+
+    if (!trimmedModel) {
+      const msg = "Please enter the equipment model.";
+      setErrorMessage(msg);
+      toast.error("Missing model", msg);
+      return;
+    }
+
     if (!trimmedImageUrl || !isValidHttpUrl(trimmedImageUrl)) {
-      const msg =
-        "Please provide a valid equipment image URL or upload one via ImgBB.";
+      const msg = "Please upload an equipment image via ImgBB or paste a valid image URL.";
       setErrorMessage(msg);
       toast.error("Invalid equipment image", msg);
       return;
@@ -175,22 +197,27 @@ export function AddEquipmentForm() {
     }
 
     const payload: CreateEquipmentPayload = {
+      ownerId: session?.user?.id ?? "",
       name: trimmedName,
       description: trimmedDescription,
       category,
+      location: trimmedLocation,
       rentalPrice: parsedPrice,
       rentalType,
-      location: trimmedLocation,
       availableQuantity: parsedQuantity,
+      condition,
+      brand: trimmedBrand,
+      model: trimmedModel,
       imageUrl: trimmedImageUrl,
       termsAndConditions: trimmedTerms,
-      ownerId: user?.id || "",
+      status,
     };
 
     setIsSubmitting(true);
     try {
       await handleAddEquipment(payload);
-    } catch {
+    } catch (error) {
+      console.error("Add equipment submission failed:", error);
       const msg = "Unable to submit equipment right now. Please try again.";
       setErrorMessage(msg);
       toast.error("Submission failed", msg);
@@ -221,8 +248,8 @@ export function AddEquipmentForm() {
                 Equipment Details
               </h2>
               <p className="text-xs text-[#979797]">
-                Describe your equipment clearly so renters know what they are
-                booking.
+                Describe your equipment, brand, model, and condition clearly so
+                renters know what they are booking.
               </p>
             </div>
 
@@ -254,8 +281,8 @@ export function AddEquipmentForm() {
                 </div>
               </div>
 
-              {/* Category */}
-              <div className="space-y-1.5 sm:col-span-2">
+              {/* Category (Dropdown) */}
+              <div className="space-y-1.5">
                 <label
                   htmlFor="equipment-category"
                   className="block text-sm font-medium text-[#000000] dark:text-white"
@@ -283,6 +310,92 @@ export function AddEquipmentForm() {
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              {/* Equipment Condition */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="equipment-condition"
+                  className="block text-sm font-medium text-[#000000] dark:text-white"
+                >
+                  Equipment Condition
+                </label>
+                <div className="relative">
+                  <ShieldCheck
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#979797]"
+                    aria-hidden="true"
+                  />
+                  <select
+                    id="equipment-condition"
+                    name="condition"
+                    value={condition}
+                    onChange={(e) =>
+                      setCondition(e.target.value as EquipmentCondition)
+                    }
+                    disabled={isSubmitting}
+                    className="h-11 w-full rounded-xl border border-[#d9d9d9] bg-white pr-4 pl-10 text-sm text-[#000000] transition-colors outline-none focus:border-[#b7555a] focus:ring-3 focus:ring-[#b7555a]/15 disabled:opacity-60 dark:border-white/15 dark:bg-[#0d0d0d] dark:text-white"
+                  >
+                    {EQUIPMENT_CONDITIONS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Brand */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="equipment-brand"
+                  className="block text-sm font-medium text-[#000000] dark:text-white"
+                >
+                  Brand
+                </label>
+                <div className="relative">
+                  <Tag
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#979797]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="equipment-brand"
+                    name="brand"
+                    type="text"
+                    required
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    placeholder="e.g., DeWalt, Makita, Sony"
+                    disabled={isSubmitting}
+                    className="h-11 w-full rounded-xl border border-[#d9d9d9] bg-white pr-4 pl-10 text-sm text-[#000000] transition-colors outline-none placeholder:text-[#979797] focus:border-[#b7555a] focus:ring-3 focus:ring-[#b7555a]/15 disabled:opacity-60 dark:border-white/15 dark:bg-[#0d0d0d] dark:text-white"
+                  />
+                </div>
+              </div>
+
+              {/* Model */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="equipment-model"
+                  className="block text-sm font-medium text-[#000000] dark:text-white"
+                >
+                  Model
+                </label>
+                <div className="relative">
+                  <Cpu
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#979797]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="equipment-model"
+                    name="model"
+                    type="text"
+                    required
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    placeholder="e.g., DCD996P2"
+                    disabled={isSubmitting}
+                    className="h-11 w-full rounded-xl border border-[#d9d9d9] bg-white pr-4 pl-10 text-sm text-[#000000] transition-colors outline-none placeholder:text-[#979797] focus:border-[#b7555a] focus:ring-3 focus:ring-[#b7555a]/15 disabled:opacity-60 dark:border-white/15 dark:bg-[#0d0d0d] dark:text-white"
+                  />
                 </div>
               </div>
 
@@ -461,10 +574,7 @@ export function AddEquipmentForm() {
             </div>
 
             <div className="space-y-1.5">
-              <label
-                htmlFor="equipment-terms"
-                className="sr-only"
-              >
+              <label htmlFor="equipment-terms" className="sr-only">
                 Rental Terms and Conditions
               </label>
               <textarea
@@ -484,7 +594,7 @@ export function AddEquipmentForm() {
 
         {/* Right image & publish summary column */}
         <div className="space-y-6 lg:sticky lg:top-6 lg:col-span-4">
-          {/* Equipment Image */}
+          {/* Equipment Image (ImgBB default + direct link fallback) */}
           <div className="space-y-4 rounded-3xl border border-[#d9d9d9] bg-white p-6 shadow-xs dark:border-white/15 dark:bg-[#1e1e1e]">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-[#000000] dark:text-white">
@@ -492,19 +602,6 @@ export function AddEquipmentForm() {
               </h2>
 
               <div className="inline-flex rounded-lg border border-[#d9d9d9] p-0.5 text-xs dark:border-white/15">
-                <button
-                  type="button"
-                  onClick={() => setImageMode("link")}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-colors",
-                    imageMode === "link"
-                      ? "bg-[#b7555a] text-white"
-                      : "text-[#979797] hover:text-[#000000] dark:hover:text-white"
-                  )}
-                >
-                  <Link2 className="size-3" aria-hidden="true" />
-                  Link
-                </button>
                 <button
                   type="button"
                   onClick={() => setImageMode("imgbb")}
@@ -517,6 +614,19 @@ export function AddEquipmentForm() {
                 >
                   <Upload className="size-3" aria-hidden="true" />
                   ImgBB
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageMode("link")}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-colors",
+                    imageMode === "link"
+                      ? "bg-[#b7555a] text-white"
+                      : "text-[#979797] hover:text-[#000000] dark:hover:text-white"
+                  )}
+                >
+                  <Link2 className="size-3" aria-hidden="true" />
+                  Link
                 </button>
               </div>
             </div>
@@ -532,32 +642,16 @@ export function AddEquipmentForm() {
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 px-4 text-center text-xs text-[#979797]">
-                  <ImageIcon className="size-8 text-[#979797]/70" aria-hidden="true" />
-                  <span>Add an image URL or upload via ImgBB to preview</span>
+                  <ImageIcon
+                    className="size-8 text-[#979797]/70"
+                    aria-hidden="true"
+                  />
+                  <span>Upload via ImgBB or paste an image URL to preview</span>
                 </div>
               )}
             </div>
 
-            {imageMode === "link" ? (
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="equipment-image-url"
-                  className="block text-xs font-medium text-[#979797]"
-                >
-                  Direct Image URL
-                </label>
-                <input
-                  id="equipment-image-url"
-                  name="imageUrl"
-                  type="url"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://images.unsplash.com/photo-..."
-                  disabled={isSubmitting || isUploadingImage}
-                  className="h-10 w-full rounded-xl border border-[#d9d9d9] bg-white px-3.5 text-sm text-[#000000] transition-colors outline-none placeholder:text-[#979797] focus:border-[#b7555a] focus:ring-3 focus:ring-[#b7555a]/15 disabled:opacity-60 dark:border-white/15 dark:bg-[#0d0d0d] dark:text-white"
-                />
-              </div>
-            ) : (
+            {imageMode === "imgbb" ? (
               <label
                 htmlFor="equipment-image-file"
                 className={cn(
@@ -596,10 +690,29 @@ export function AddEquipmentForm() {
                   className="sr-only"
                 />
               </label>
+            ) : (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="equipment-image-url"
+                  className="block text-xs font-medium text-[#979797]"
+                >
+                  Direct Image URL
+                </label>
+                <input
+                  id="equipment-image-url"
+                  name="imageUrl"
+                  type="url"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="https://images.unsplash.com/photo-..."
+                  disabled={isSubmitting || isUploadingImage}
+                  className="h-10 w-full rounded-xl border border-[#d9d9d9] bg-white px-3.5 text-sm text-[#000000] transition-colors outline-none placeholder:text-[#979797] focus:border-[#b7555a] focus:ring-3 focus:ring-[#b7555a]/15 disabled:opacity-60 dark:border-white/15 dark:bg-[#0d0d0d] dark:text-white"
+                />
+              </div>
             )}
           </div>
 
-          {/* Summary & Submit */}
+          {/* Summary, Status & Submit */}
           <div className="space-y-4 rounded-3xl border border-[#d9d9d9] bg-white p-6 shadow-xs dark:border-white/15 dark:bg-[#1e1e1e]">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold tracking-wider text-[#979797] uppercase">
@@ -610,10 +723,16 @@ export function AddEquipmentForm() {
               </span>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p className="truncate text-sm font-semibold text-[#000000] dark:text-white">
                 {name.trim() || "Untitled Equipment"}
               </p>
+              {(brand.trim() || model.trim()) && (
+                <p className="truncate text-xs text-[#979797]">
+                  {[brand.trim(), model.trim()].filter(Boolean).join(" • ")} (
+                  {condition})
+                </p>
+              )}
               <p className="text-lg font-bold text-[#b7555a]">
                 {Number.isFinite(parsedPrice) && parsedPrice > 0
                   ? `$${parsedPrice.toFixed(2)}`
@@ -623,12 +742,28 @@ export function AddEquipmentForm() {
                 </span>
               </p>
               <p className="text-xs text-[#979797]">
-                Qty: {Number.isInteger(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 0} •{" "}
-                {location.trim() || "Location pending"}
+                Qty:{" "}
+                {Number.isInteger(parsedQuantity) && parsedQuantity > 0
+                  ? parsedQuantity
+                  : 0}{" "}
+                • {location.trim() || "Location pending"}
               </p>
             </div>
 
-            <div className="space-y-2.5 pt-2">
+            {/* Status (Pending) */}
+            <div className="flex items-center justify-between rounded-xl border border-[#d9d9d9] bg-[#f5f5f5] px-3.5 py-2.5 dark:border-white/10 dark:bg-[#0d0d0d]">
+              <span className="text-xs font-medium text-[#979797]">Status</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#000000] dark:text-white">
+                <CheckCircle2
+                  className="size-3.5 text-[#ffb700]"
+                  aria-hidden="true"
+                />
+                {status}
+              </span>
+              <input type="hidden" name="status" value={status} />
+            </div>
+
+            <div className="space-y-2.5 pt-1">
               <Button
                 type="submit"
                 size="lg"

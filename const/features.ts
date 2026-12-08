@@ -10,4 +10,9 @@ export const EQUIPMENT_CATEGORIES = [
   "Event & Staging",
 ] as const;
 
-
+export const EQUIPMENT_CONDITIONS = [
+  "New",
+  "Like New",
+  "Good",
+  "Fair",
+] as const;
