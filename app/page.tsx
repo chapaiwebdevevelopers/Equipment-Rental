@@ -7,9 +7,7 @@ import Header from "@/components/home/header";
 export default function Page() {
     return (
         <>
-            
 
-            
                 <Header></Header>
             
 

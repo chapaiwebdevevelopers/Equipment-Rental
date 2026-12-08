@@ -1,3 +1,9 @@
+import type { EQUIPMENT_CATEGORIES, RENTAL_TYPES } from "@/const/features";
+
+export type EquipmentCategory = (typeof EQUIPMENT_CATEGORIES)[number];
+
+export type RentalType = (typeof RENTAL_TYPES)[number];
+
 export type EquipmentStatus = "available" | "rented" | "maintenance";
 
 export type RentalStatus =
@@ -9,16 +15,31 @@ export type RentalStatus =
 
 export interface EquipmentItem {
   id: string;
-  title: string;
-  category: string;
+  name: string;
   description: string;
-  dailyRate: number;
+  category: EquipmentCategory;
+  rentalPrice: number;
+  rentalType: RentalType;
   location: string;
+  availableQuantity: number;
   imageUrl: string;
+  termsAndConditions: string;
   status: EquipmentStatus;
   ownerId: string;
   createdAt: string;
   updatedAt?: string;
+}
+
+export interface CreateEquipmentPayload {
+  name: string;
+  description: string;
+  category: EquipmentCategory;
+  rentalPrice: number;
+  rentalType: RentalType;
+  location: string;
+  availableQuantity: number;
+  imageUrl: string;
+  termsAndConditions: string;
 }
 
 export interface RentalBooking {
