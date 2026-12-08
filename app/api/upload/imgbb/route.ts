@@ -1,4 +1,4 @@
-import { uploadImageToImgbb } from "@/lib/action/imgbb";
+import { uploadImageToImgbb } from "@/lib/actions/imgbb";
 
 export async function POST(request: Request) {
   try {

@@ -31,7 +31,7 @@ import type {
   RentalType,
 } from "@/type";
 import { RENTAL_TYPES } from "@/const/required";
-import { addEquipment, apiMethod } from "@/app/api/actions/addequipement";
+import { addEquipment, apiMethod } from "@/lib/actions/addequipement";
 import { useSession } from "@/lib/auth-client";
 
 export function AddEquipmentForm() {
