@@ -12,6 +12,13 @@ export interface LoginFormProps {
   callbackUrl?: string;
 }
 
+export interface GoogleAuthButtonProps {
+  callbackUrl?: string;
+  label?: string;
+  disabled?: boolean;
+  onError?: (message: string) => void;
+}
+
 export interface RoleOption {
   value: RegisterableRole;
   label: string;

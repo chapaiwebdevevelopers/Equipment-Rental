@@ -18,8 +18,10 @@ import {
   User,
 } from "lucide-react";
 
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
 import { isValidHttpUrl, validatePassword } from "@/lib/auth/validation";
 import { toast } from "@/lib/toast";
@@ -115,7 +117,7 @@ export function RegisterForm() {
   const handleSignUp = async (payload: Record<string, FormDataEntryValue>) => {
     const rawName = String(payload.name ?? "").trim();
     const rawEmail = String(payload.email ?? "").trim();
-    const rawPhoto = String(payload.photo ?? "").trim();
+    const rawPhoto = String(payload.photo ?? photoUrl).trim();
     const rawPassword = String(payload.password ?? "");
     const selectedRole: RegisterableRole =
       payload.role === "owner" ? "owner" : "customer";
@@ -464,6 +466,7 @@ export function RegisterForm() {
                 disabled={isUploadingPhoto || isSubmitting}
                 className="sr-only"
               />
+              <input type="hidden" name="photo" value={photoUrl} />
             </label>
           )}
         </div>
@@ -554,6 +557,19 @@ export function RegisterForm() {
           </>
         )}
       </Button>
+
+      <div className="relative flex items-center gap-3">
+        <Separator className="flex-1 bg-[#d9d9d9] dark:bg-white/10" />
+        <span className="text-xs font-medium text-[#979797] uppercase">or</span>
+        <Separator className="flex-1 bg-[#d9d9d9] dark:bg-white/10" />
+      </div>
+
+      <GoogleAuthButton
+        callbackUrl="/"
+        label="Continue with Google"
+        disabled={isSubmitting || isUploadingPhoto}
+        onError={setErrorMessage}
+      />
 
       <p className="pt-1 text-center text-xs text-[#979797]">
         Already have an account?{" "}

@@ -13,9 +13,11 @@ import {
   Mail,
 } from "lucide-react";
 
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "@/lib/toast";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { LoginFormProps } from "@/type";
 
@@ -227,6 +229,19 @@ export function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
           </>
         )}
       </Button>
+
+      <div className="relative flex items-center gap-3">
+        <Separator className="flex-1 bg-[#d9d9d9] dark:bg-white/10" />
+        <span className="text-xs font-medium text-[#979797] uppercase">or</span>
+        <Separator className="flex-1 bg-[#d9d9d9] dark:bg-white/10" />
+      </div>
+
+      <GoogleAuthButton
+        callbackUrl={callbackUrl}
+        label="Continue with Google"
+        disabled={isSubmitting}
+        onError={setErrorMessage}
+      />
 
       <p className="pt-1 text-center text-xs text-[#979797]">
         New to Equipment Rental?{" "}
