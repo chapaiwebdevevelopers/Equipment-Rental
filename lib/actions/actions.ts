@@ -27,3 +27,8 @@ export const apiMethod = async <TData = unknown, TResponse = unknown>(
 export const addEquipment = async (data: CreateEquipmentPayload) => {
   return apiMethod("POST", "addequipments", data);
 };
+export const deleteEquipment = async (data: string) => {
+  return apiMethod("DELETE",`equipments/${data}`)
+  
+  // return apiMethod("POST", `equipments/${data}`, data);
+};

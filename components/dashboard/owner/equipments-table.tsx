@@ -20,6 +20,7 @@ import { getMethodApi } from "@/lib/api/equipment";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { EquipmentItem, EquipmentStatus } from "@/type";
+import { deleteEquipment } from "@/lib/actions/actions";
 
 type EquipmentsApiResponse =
   | EquipmentItem[]
@@ -115,6 +116,7 @@ export function EquipmentsTable() {
 
   // TODO: Implement delete handler (call DELETE endpoint and update state)
   async function handleDelete(equipmentId: string) {
+    const confirmation = await deleteEquipment(equipmentId);
     console.log("Delete equipment id:", equipmentId);
   }
 

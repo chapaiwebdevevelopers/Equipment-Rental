@@ -22,7 +22,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { addEquipment } from "@/lib/actions/addequipement";
+import { addEquipment } from "@/lib/actions/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from "@/const/features";
 import { DEFAULT_EQUIPMENT_STATUS, RENTAL_TYPES } from "@/const/required";

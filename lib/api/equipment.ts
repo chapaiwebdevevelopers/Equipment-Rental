@@ -1,5 +1,5 @@
 import type { GETMETHOD } from "@/type";
-import { server } from "@/lib/actions/addequipement";
+import { server } from "@/lib/actions/actions";
 
 export const getMethodApi = async <TResponse = unknown>(
   api: string,
