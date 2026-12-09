@@ -1,14 +1,18 @@
-import { GETMETHOD } from "@/type";
-import { server } from "../actions/addequipement";
+import type { GETMETHOD } from "@/type";
+import { server } from "@/lib/actions/addequipement";
 
-export const getMethodApi = async<T> (api:string,data:T,method:GETMETHOD) => {
-    const res = await fetch(`${server}/${api}`, {
-        method: method,
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-    })
-    const result = await res.json()
-    return result;
-}
+export const getMethodApi = async <TResponse = unknown>(
+  api: string,
+  method: GETMETHOD = "GET"
+): Promise<TResponse> => {
+  const path = api.replace(/^\/+/, "");
+  const res = await fetch(`${server}/${path}`, {
+    method,
+  });
+
+  if (!res.ok) {
+    throw new Error(`Request failed (${res.status} ${res.statusText})`);
+  }
+
+  return (await res.json()) as TResponse;
+};

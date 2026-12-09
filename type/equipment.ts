@@ -26,6 +26,7 @@ export type RentalStatus =
 
 export interface EquipmentItem {
   id: string;
+  _id?: string;
   name: string;
   description: string;
   category: EquipmentCategory;

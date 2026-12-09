@@ -5,10 +5,12 @@ import Header from "@/components/home/header";
  * Footer intentionally omitted (added later).
  */
 export default function Page() {
+    
     return (
         <>
 
                 <Header></Header>
+                
             
 
             {/* Footer omitted for now */}

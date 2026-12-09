@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 import { authClient } from "@/lib/auth-client";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -38,7 +40,7 @@ function Logo() {
     return (
         <Link
             href="/"
-            className="flex items-center gap-2 font-semibold tracking-tight text-[#000000]"
+            className="flex items-center gap-2 font-semibold tracking-tight text-[#000000] dark:text-white"
             aria-label={`${siteName} home`}
         >
             {/* simple original mark; replace with <Image> logo later */}
@@ -63,6 +65,25 @@ function Logo() {
             {/* subtle accent dot */}
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#ffb700]" />
         </Link>
+    );
+}
+
+function ThemeToggle() {
+    const { resolvedTheme, setTheme } = useTheme();
+
+    return (
+        <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            aria-label="Toggle theme"
+            title="Toggle theme (D)"
+            className="h-9 w-9 rounded-md border-[#d9d9d9] bg-white text-[#000000] hover:border-[#b7555a] hover:bg-[#d9d9d9]/30 hover:text-[#b7555a] dark:border-white/15 dark:bg-[#1e1e1e] dark:text-white dark:hover:border-[#b7555a] dark:hover:bg-white/10"
+        >
+            <Sun className="hidden size-4 text-[#ffb700] dark:block" aria-hidden="true" />
+            <Moon className="block size-4 dark:hidden" aria-hidden="true" />
+        </Button>
     );
 }
 
@@ -91,7 +112,7 @@ export default function Navbar() {
             "rounded-md px-3 py-2 text-sm font-medium transition-colors",
             isActive(href)
                 ? "text-[#b7555a]"
-                : "text-[#000000] hover:text-[#b7555a] hover:bg-[#d9d9d9]/40",
+                : "text-[#000000] hover:text-[#b7555a] hover:bg-[#d9d9d9]/40 dark:text-white/90 dark:hover:text-[#b7555a] dark:hover:bg-white/10",
         ].join(" ");
 
     const authArea = (
@@ -142,7 +163,7 @@ export default function Navbar() {
     );
 
     return (
-        <header className="sticky top-0 z-50 w-full border-b border-[#d9d9d9] bg-white/90 backdrop-blur">
+        <header className="sticky top-0 z-50 w-full border-b border-[#d9d9d9] bg-white/90 backdrop-blur dark:border-white/10 dark:bg-[#0d0d0d]/90">
             <nav
                 aria-label="Main"
                 className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
@@ -160,32 +181,38 @@ export default function Navbar() {
                     ))}
                 </ul>
 
-                <div className="hidden items-center gap-3 lg:flex">{authArea}</div>
+                <div className="hidden items-center gap-3 lg:flex">
+                    <ThemeToggle />
+                    {authArea}
+                </div>
 
-                {/* Mobile toggle */}
-                <button
-                    type="button"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#d9d9d9] text-[#000000] lg:hidden"
-                    aria-label={mobileOpen ? "Close menu" : "Open menu"}
-                    aria-expanded={mobileOpen}
-                    aria-controls="mobile-menu"
-                    onClick={() => setMobileOpen((v) => !v)}
-                >
-                    {mobileOpen ? (
-                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                            <path d="M18 6 6 18M6 6l12 12" />
-                        </svg>
-                    ) : (
-                        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                            <path d="M3 6h18M3 12h18M3 18h18" />
-                        </svg>
-                    )}
-                </button>
+                {/* Mobile actions */}
+                <div className="flex items-center gap-2 lg:hidden">
+                    <ThemeToggle />
+                    <button
+                        type="button"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#d9d9d9] text-[#000000] dark:border-white/15 dark:text-white"
+                        aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                        aria-expanded={mobileOpen}
+                        aria-controls="mobile-menu"
+                        onClick={() => setMobileOpen((v) => !v)}
+                    >
+                        {mobileOpen ? (
+                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                                <path d="M18 6 6 18M6 6l12 12" />
+                            </svg>
+                        ) : (
+                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                                <path d="M3 6h18M3 12h18M3 18h18" />
+                            </svg>
+                        )}
+                    </button>
+                </div>
             </nav>
 
             {/* Mobile menu */}
             {mobileOpen && (
-                <div id="mobile-menu" className="border-t border-[#d9d9d9] bg-white px-4 py-4 lg:hidden">
+                <div id="mobile-menu" className="border-t border-[#d9d9d9] bg-white px-4 py-4 lg:hidden dark:border-white/10 dark:bg-[#0d0d0d]">
                     <ul className="flex flex-col gap-1">
                         {navLinks.map((item) => (
                             <li key={item.href}>
@@ -200,7 +227,7 @@ export default function Navbar() {
                             </li>
                         ))}
                     </ul>
-                    <div className="mt-4 border-t border-[#d9d9d9] pt-4">{authArea}</div>
+                    <div className="mt-4 border-t border-[#d9d9d9] pt-4 dark:border-white/10">{authArea}</div>
                 </div>
             )}
         </header>
