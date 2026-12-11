@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AddEquipmentForm } from "@/components/dashboard/owner/add-equipment-form";
+import { AddEquipmentForm } from "@/components/dashboard/owner/equipments/add-equipment-form";
 export const metadata: Metadata = {
   title: "Add Equipment | Owner Dashboard",
   description:

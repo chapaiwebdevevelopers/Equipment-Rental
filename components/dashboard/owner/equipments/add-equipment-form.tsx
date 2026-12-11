@@ -22,7 +22,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { addEquipment } from "@/lib/actions/actions";
+import { addEquipment, updateEquipment } from "@/lib/actions/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CONDITIONS } from "@/const/features";
 import { DEFAULT_EQUIPMENT_STATUS, RENTAL_TYPES } from "@/const/required";
@@ -34,37 +34,59 @@ import type {
   CreateEquipmentPayload,
   EquipmentCategory,
   EquipmentCondition,
+  EquipmentItem,
   EquipmentStatus,
   ImgbbUploadResponse,
   PhotoMode,
   RentalType,
 } from "@/type";
 
-export function AddEquipmentForm() {
-  const { data: session } = authClient.useSession();
+interface AddEquipmentFormProps {
+  equipment?: EquipmentItem | null;
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+export function AddEquipmentForm({
+  equipment,
+  onSuccess,
+  onCancel,
+}: AddEquipmentFormProps) {
+  const { data: session } = authClient.useSession();
+  const isEditing = Boolean(equipment?.id || equipment?._id);
+  const equipmentId = equipment?.id || equipment?._id || "";
+
+  const [name, setName] = useState(equipment?.name ?? "");
+  const [description, setDescription] = useState(equipment?.description ?? "");
   const [category, setCategory] = useState<EquipmentCategory>(
-    EQUIPMENT_CATEGORIES[0]
+    equipment?.category ?? EQUIPMENT_CATEGORIES[0]
   );
-  const [location, setLocation] = useState("");
-  const [rentalPrice, setRentalPrice] = useState("");
-  const [rentalType, setRentalType] = useState<RentalType>("Daily");
-  const [availableQuantity, setAvailableQuantity] = useState("1");
+  const [location, setLocation] = useState(equipment?.location ?? "");
+  const [rentalPrice, setRentalPrice] = useState(
+    equipment ? String(equipment.rentalPrice) : ""
+  );
+  const [rentalType, setRentalType] = useState<RentalType>(
+    equipment?.rentalType ?? "Daily"
+  );
+  const [availableQuantity, setAvailableQuantity] = useState(
+    equipment ? String(equipment.availableQuantity) : "1"
+  );
   const [condition, setCondition] = useState<EquipmentCondition>(
-    EQUIPMENT_CONDITIONS[0]
+    equipment?.condition ?? EQUIPMENT_CONDITIONS[0]
   );
-  const [brand, setBrand] = useState("");
-  const [model, setModel] = useState("");
+  const [brand, setBrand] = useState(equipment?.brand ?? "");
+  const [model, setModel] = useState(equipment?.model ?? "");
   const [imageMode, setImageMode] = useState<PhotoMode>("imgbb");
-  const [imageUrl, setImageUrl] = useState("");
+  const [imageUrl, setImageUrl] = useState(equipment?.imageUrl ?? "");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const [termsAndConditions, setTermsAndConditions] = useState("");
+  const [termsAndConditions, setTermsAndConditions] = useState(
+    equipment?.termsAndConditions ?? ""
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const status: EquipmentStatus = DEFAULT_EQUIPMENT_STATUS;
+  const status: EquipmentStatus =
+    equipment?.status ?? DEFAULT_EQUIPMENT_STATUS;
   const trimmedImageUrl = imageUrl.trim();
   const hasValidPreview = Boolean(
     trimmedImageUrl && isValidHttpUrl(trimmedImageUrl)
@@ -112,14 +134,20 @@ export function AddEquipmentForm() {
     }
   }
 
-  async function handleAddEquipment(payload: CreateEquipmentPayload) {
-    const response = await addEquipment(payload);
-    console.log("Add equipment payload:", payload);
-    console.log("API response:", response);
-    toast.success(
-      "Equipment submitted!",
-      `${payload.name} has been submitted with ${payload.status} status.`
-    );
+  async function handleSaveEquipment(payload: CreateEquipmentPayload) {
+    if (isEditing) {
+      await updateEquipment(equipmentId, payload);
+      toast.success(
+        "Equipment updated!",
+        `${payload.name} has been updated successfully.`
+      );
+    } else {
+      await addEquipment(payload);
+      toast.success(
+        "Equipment submitted!",
+        `${payload.name} has been submitted with ${payload.status} status.`
+      );
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -197,7 +225,7 @@ export function AddEquipmentForm() {
     }
 
     const payload: CreateEquipmentPayload = {
-      ownerId: session?.user?.id ?? "",
+      ownerId: equipment?.ownerId || session?.user?.id || "",
       name: trimmedName,
       description: trimmedDescription,
       category,
@@ -215,12 +243,15 @@ export function AddEquipmentForm() {
 
     setIsSubmitting(true);
     try {
-      await handleAddEquipment(payload);
+      await handleSaveEquipment(payload);
+      onSuccess?.();
     } catch (error) {
-      console.error("Add equipment submission failed:", error);
-      const msg = "Unable to submit equipment right now. Please try again.";
+      console.error("Equipment submission failed:", error);
+      const msg = isEditing
+        ? "Unable to update equipment right now. Please try again."
+        : "Unable to submit equipment right now. Please try again.";
       setErrorMessage(msg);
-      toast.error("Submission failed", msg);
+      toast.error(isEditing ? "Update failed" : "Submission failed", msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -776,26 +807,42 @@ export function AddEquipmentForm() {
                       className="size-4 animate-spin"
                       aria-hidden="true"
                     />
-                    Publishing equipment...
+                    {isEditing
+                      ? "Saving changes..."
+                      : "Publishing equipment..."}
                   </>
                 ) : (
                   <>
                     <PlusCircle className="size-4" aria-hidden="true" />
-                    Add Equipment
+                    {isEditing ? "Update Equipment" : "Add Equipment"}
                   </>
                 )}
               </Button>
 
-              <Link
-                href="/dashboard/owner/equipments"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-10 w-full rounded-full border-[#d9d9d9] text-sm font-medium text-[#000000] hover:bg-[#d9d9d9]/30 dark:border-white/15 dark:text-white"
-                )}
-              >
-                <ArrowLeft className="size-4" aria-hidden="true" />
-                Back to Equipments
-              </Link>
+              {onCancel ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={onCancel}
+                  disabled={isSubmitting || isUploadingImage}
+                  className="h-10 w-full rounded-full border-[#d9d9d9] text-sm font-medium text-[#000000] hover:bg-[#d9d9d9]/30 dark:border-white/15 dark:text-white"
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                  Cancel
+                </Button>
+              ) : (
+                <Link
+                  href="/dashboard/owner/equipments"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "h-10 w-full rounded-full border-[#d9d9d9] text-sm font-medium text-[#000000] hover:bg-[#d9d9d9]/30 dark:border-white/15 dark:text-white"
+                  )}
+                >
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                  Back to Equipments
+                </Link>
+              )}
             </div>
           </div>
         </div>

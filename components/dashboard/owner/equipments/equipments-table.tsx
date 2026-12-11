@@ -15,12 +15,14 @@ import {
 } from "lucide-react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { AddEquipmentForm } from "@/components/dashboard/owner/equipments/add-equipment-form";
 import { DEFAULT_EQUIPMENT_STATUS, EQUIPMENT_STATUSES } from "@/const/required";
 import { getMethodApi } from "@/lib/api/equipment";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { EquipmentItem, EquipmentStatus } from "@/type";
 import { deleteEquipment } from "@/lib/actions/actions";
+import { toast } from "@/lib/toast";
 
 type EquipmentsApiResponse =
   | EquipmentItem[]
@@ -72,6 +74,8 @@ export function EquipmentsTable() {
   );
   const [selectedEquipment, setSelectedEquipment] =
     useState<EquipmentItem | null>(null);
+  const [editingEquipment, setEditingEquipment] =
+    useState<EquipmentItem | null>(null);
 
   const handleFetchEquipments = useCallback(async () => {
     if (!ownerId) return;
@@ -109,15 +113,35 @@ export function EquipmentsTable() {
     };
   }, [ownerId, handleFetchEquipments]);
 
-  // TODO: Implement update handler (e.g., navigate to edit route or send PUT/PATCH)
-  async function handleUpdate(equipment: EquipmentItem) {
-    console.log("Update equipment:", equipment);
+  // Opens the shared equipment form pre-filled with the selected record.
+  function handleUpdate(equipment: EquipmentItem) {
+    setSelectedEquipment(null);
+    setEditingEquipment(equipment);
   }
 
-  // TODO: Implement delete handler (call DELETE endpoint and update state)
   async function handleDelete(equipmentId: string) {
-    const confirmation = await deleteEquipment(equipmentId);
-    console.log("Delete equipment id:", equipmentId);
+    try {
+      const result = await deleteEquipment(equipmentId);
+
+      if (result?.deletedCount) {
+        setEquipments((prev) =>
+          prev.filter((item) => (item.id || item._id) !== equipmentId)
+        );
+        setSelectedEquipment((prev) =>
+          prev && (prev.id || prev._id) === equipmentId ? null : prev
+        );
+        toast.success("Equipment deleted successfully");
+        await handleFetchEquipments();
+      } else {
+        toast.error("Failed to delete equipment");
+      }
+    } catch (error) {
+      console.error("Failed to delete equipment:", error);
+      toast.error(
+        "Failed to delete equipment",
+        error instanceof Error ? error.message : "Please try again."
+      );
+    }
   }
 
   function handleViewDetails(equipment: EquipmentItem) {
@@ -226,8 +250,8 @@ export function EquipmentsTable() {
         </div>
       )}
 
-      {/* Mobile Card View (< md) */}
-      <div className="space-y-3 md:hidden">
+      {/* Mobile & Tablet Card View (< lg) */}
+      <div className="space-y-3 lg:hidden">
         {isLoading ? (
           <div className="rounded-2xl border border-[#d9d9d9] bg-white p-8 text-center text-sm text-[#979797] dark:border-white/15 dark:bg-[#1e1e1e]">
             Loading your equipments...
@@ -334,169 +358,170 @@ export function EquipmentsTable() {
         )}
       </div>
 
-      {/* Desktop Table View (>= md) */}
-      <div className="hidden overflow-hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs md:block dark:border-white/15 dark:bg-[#1e1e1e]">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#d9d9d9] bg-[#f5f5f5]/80 text-xs font-semibold tracking-wider text-[#979797] uppercase dark:border-white/10 dark:bg-[#0d0d0d]/60">
-                <th scope="col" className="px-5 py-3.5">
-                  Equipment Name
-                </th>
-                <th scope="col" className="px-4 py-3.5">
-                  Category
-                </th>
-                <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
-                  Rental Price
-                </th>
-                <th scope="col" className="px-4 py-3.5 whitespace-nowrap">
-                  Available Qty
-                </th>
-                <th scope="col" className="px-4 py-3.5">
-                  Status
-                </th>
-                <th scope="col" className="px-5 py-3.5 text-right">
-                  Actions
-                </th>
+      {/* Desktop Table View (>= lg, zero overflow) */}
+      <div className="hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs lg:block dark:border-white/15 dark:bg-[#1e1e1e]">
+        <table className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-[#d9d9d9] bg-[#f5f5f5]/80 text-xs font-semibold tracking-wider text-[#979797] uppercase dark:border-white/10 dark:bg-[#0d0d0d]/60">
+              <th scope="col" className="rounded-tl-3xl px-4 py-3.5 xl:px-5">
+                Equipment Name
+              </th>
+              <th scope="col" className="px-3 py-3.5 xl:px-4">
+                Category
+              </th>
+              <th scope="col" className="px-3 py-3.5 whitespace-nowrap xl:px-4">
+                Rental Price
+              </th>
+              <th scope="col" className="px-3 py-3.5 whitespace-nowrap xl:px-4">
+                Available Qty
+              </th>
+              <th scope="col" className="px-3 py-3.5 xl:px-4">
+                Status
+              </th>
+              <th
+                scope="col"
+                className="rounded-tr-3xl px-4 py-3.5 text-right xl:px-5"
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-[#d9d9d9]/70 dark:divide-white/10">
+            {isLoading ? (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-5 py-12 text-center text-sm text-[#979797]"
+                >
+                  Loading your equipments...
+                </td>
               </tr>
-            </thead>
-
-            <tbody className="divide-y divide-[#d9d9d9]/70 dark:divide-white/10">
-              {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-5 py-12 text-center text-sm text-[#979797]"
+            ) : filteredEquipments.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-5">
+                  {emptyState}
+                </td>
+              </tr>
+            ) : (
+              filteredEquipments.map((item, index) => {
+                const status = item.status ?? DEFAULT_EQUIPMENT_STATUS;
+                const rowId = item.id || item._id || `${item.name}-${index}`;
+                return (
+                  <tr
+                    key={rowId}
+                    className="transition-colors hover:bg-[#f5f5f5]/60 dark:hover:bg-white/5"
                   >
-                    Loading your equipments...
-                  </td>
-                </tr>
-              ) : filteredEquipments.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-5">
-                    {emptyState}
-                  </td>
-                </tr>
-              ) : (
-                filteredEquipments.map((item, index) => {
-                  const status = item.status ?? DEFAULT_EQUIPMENT_STATUS;
-                  const rowId = item.id || item._id || `${item.name}-${index}`;
-                  return (
-                    <tr
-                      key={rowId}
-                      className="transition-colors hover:bg-[#f5f5f5]/60 dark:hover:bg-white/5"
-                    >
-                      {/* Equipment Name */}
-                      <td className="max-w-[260px] px-5 py-3.5">
-                        <div className="flex items-center gap-3">
-                          <div className="size-10 shrink-0 overflow-hidden rounded-xl border border-[#d9d9d9] bg-[#f5f5f5] dark:border-white/10 dark:bg-[#0d0d0d]">
-                            {item.imageUrl ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={item.imageUrl}
-                                alt={item.name}
-                                className="size-full object-cover"
-                              />
-                            ) : (
-                              <div className="flex size-full items-center justify-center text-[#979797]">
-                                <Wrench className="size-4" aria-hidden="true" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="truncate font-semibold text-[#000000] dark:text-white">
-                              {item.name}
-                            </p>
-                            {(item.brand || item.model) && (
-                              <p className="truncate text-xs text-[#979797]">
-                                {[item.brand, item.model]
-                                  .filter(Boolean)
-                                  .join(" • ")}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Category */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex rounded-full border border-[#d9d9d9] bg-[#f5f5f5] px-2.5 py-1 text-xs font-medium text-[#000000] dark:border-white/15 dark:bg-[#0d0d0d] dark:text-white">
-                          {item.category}
-                        </span>
-                      </td>
-
-                      {/* Rental Price */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="font-semibold text-[#000000] dark:text-white">
-                          ${Number(item.rentalPrice).toFixed(2)}
-                        </span>
-                        <span className="text-xs text-[#979797]">
-                          {" "}
-                          / {item.rentalType}
-                        </span>
-                      </td>
-
-                      {/* Available Quantity */}
-                      <td className="px-4 py-3.5 font-medium whitespace-nowrap text-[#000000] dark:text-white">
-                        {item.availableQuantity}
-                      </td>
-
-                      {/* Status */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span
-                          className={cn(
-                            "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                            getStatusBadgeClass(status)
+                    {/* Equipment Name */}
+                    <td className="max-w-[220px] px-4 py-3.5 xl:max-w-[260px] xl:px-5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="size-10 shrink-0 overflow-hidden rounded-xl border border-[#d9d9d9] bg-[#f5f5f5] dark:border-white/10 dark:bg-[#0d0d0d]">
+                          {item.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.imageUrl}
+                              alt={item.name}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex size-full items-center justify-center text-[#979797]">
+                              <Wrench className="size-4" aria-hidden="true" />
+                            </div>
                           )}
-                        >
-                          {status}
-                        </span>
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleViewDetails(item)}
-                            className="h-8 rounded-lg border-[#d9d9d9] px-2.5 text-xs font-medium text-[#000000] hover:border-[#b7555a] hover:text-[#b7555a] dark:border-white/15 dark:text-white"
-                          >
-                            <Eye className="size-3.5" aria-hidden="true" />
-                            <span>View Details</span>
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => void handleUpdate(item)}
-                            className="h-8 rounded-lg border-[#d9d9d9] px-2.5 text-xs font-medium text-[#000000] hover:border-[#ffb700] hover:bg-[#ffb700]/15 dark:border-white/15 dark:text-white"
-                          >
-                            <Pencil className="size-3.5" aria-hidden="true" />
-                            <span>Update</span>
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => void handleDelete(rowId)}
-                            className="h-8 rounded-lg border-[#b7555a]/40 px-2.5 text-xs font-medium text-[#b7555a] hover:bg-[#b7555a] hover:text-white"
-                          >
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                            <span>Delete</span>
-                          </Button>
                         </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-semibold text-[#000000] dark:text-white">
+                            {item.name}
+                          </p>
+                          {(item.brand || item.model) && (
+                            <p className="truncate text-xs text-[#979797]">
+                              {[item.brand, item.model]
+                                .filter(Boolean)
+                                .join(" • ")}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Category */}
+                    <td className="max-w-[160px] px-3 py-3.5 xl:px-4">
+                      <span className="inline-flex max-w-full truncate rounded-full border border-[#d9d9d9] bg-[#f5f5f5] px-2.5 py-1 text-xs font-medium text-[#000000] dark:border-white/15 dark:bg-[#0d0d0d] dark:text-white">
+                        {item.category}
+                      </span>
+                    </td>
+
+                    {/* Rental Price */}
+                    <td className="px-3 py-3.5 whitespace-nowrap xl:px-4">
+                      <span className="font-semibold text-[#000000] dark:text-white">
+                        ${Number(item.rentalPrice).toFixed(2)}
+                      </span>
+                      <span className="text-xs text-[#979797]">
+                        {" "}
+                        / {item.rentalType}
+                      </span>
+                    </td>
+
+                    {/* Available Quantity */}
+                    <td className="px-3 py-3.5 font-medium whitespace-nowrap text-[#000000] dark:text-white xl:px-4">
+                      {item.availableQuantity}
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-3 py-3.5 whitespace-nowrap xl:px-4">
+                      <span
+                        className={cn(
+                          "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                          getStatusBadgeClass(status)
+                        )}
+                      >
+                        {status}
+                      </span>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-4 py-3.5 xl:px-5">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleViewDetails(item)}
+                          className="h-8 rounded-lg border-[#d9d9d9] px-2.5 text-xs font-medium text-[#000000] hover:border-[#b7555a] hover:text-[#b7555a] dark:border-white/15 dark:text-white"
+                        >
+                          <Eye className="size-3.5" aria-hidden="true" />
+                          <span>View Details</span>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => void handleUpdate(item)}
+                          className="h-8 rounded-lg border-[#d9d9d9] px-2.5 text-xs font-medium text-[#000000] hover:border-[#ffb700] hover:bg-[#ffb700]/15 dark:border-white/15 dark:text-white"
+                        >
+                          <Pencil className="size-3.5" aria-hidden="true" />
+                          <span>Update</span>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => void handleDelete(rowId)}
+                          className="h-8 rounded-lg border-[#b7555a]/40 px-2.5 text-xs font-medium text-[#b7555a] hover:bg-[#b7555a] hover:text-white"
+                        >
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                          <span>Delete</span>
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
       </div>
 
       {/* View Details Modal */}
@@ -603,6 +628,63 @@ export function EquipmentsTable() {
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Update Equipment Modal */}
+      {editingEquipment && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-equipment-title"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs"
+        >
+          <div className="my-4 w-full max-w-6xl rounded-3xl border border-[#d9d9d9] bg-white p-4 shadow-xl sm:p-6 dark:border-white/15 dark:bg-[#1e1e1e]">
+            <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#d9d9d9]/70 pb-4 dark:border-white/10">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#b7555a] uppercase">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full bg-[#ffb700]"
+                  />
+                  Owner Inventory
+                </span>
+                <h2
+                  id="edit-equipment-title"
+                  className="text-lg font-bold text-[#000000] dark:text-white"
+                >
+                  Update Equipment
+                </h2>
+                <p className="text-xs text-[#979797]">
+                  Editing {editingEquipment.name}. Changes are saved to your
+                  existing listing.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setEditingEquipment(null)}
+                aria-label="Close update form"
+                className="rounded-lg p-1.5 text-[#979797] hover:bg-[#d9d9d9]/40 hover:text-[#000000] dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <AddEquipmentForm
+              key={
+                editingEquipment.id ||
+                editingEquipment._id ||
+                editingEquipment.name
+              }
+              equipment={editingEquipment}
+              onCancel={() => setEditingEquipment(null)}
+              onSuccess={() => {
+                setEditingEquipment(null);
+                void handleFetchEquipments();
+              }}
+            />
           </div>
         </div>
       )}

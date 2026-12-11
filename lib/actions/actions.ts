@@ -27,8 +27,18 @@ export const apiMethod = async <TData = unknown, TResponse = unknown>(
 export const addEquipment = async (data: CreateEquipmentPayload) => {
   return apiMethod("POST", "addequipments", data);
 };
-export const deleteEquipment = async (data: string) => {
-  return apiMethod("DELETE",`equipments/${data}`)
-  
-  // return apiMethod("POST", `equipments/${data}`, data);
+export const updateEquipment = async (
+  id: string,
+  data: CreateEquipmentPayload
+) => {
+  return apiMethod<
+    CreateEquipmentPayload,
+    { matchedCount?: number; modifiedCount?: number }
+  >("PUT", `equipments/${id}`, data);
+};
+export const deleteEquipment = async (id: string) => {
+  return apiMethod<never, { deletedCount?: number; message?: string }>(
+    "DELETE",
+    `equipments/${id}`
+  );
 };
