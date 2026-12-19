@@ -1,0 +1,5 @@
+NextJs installation process done from ShadCn
+Install Better Auth
+    => npm install better-auth
+    => npm i mongodb 
+    =>npm install @better-auth/mongo-adapter
