@@ -36,6 +36,9 @@ export const apiMethod = async <TData = unknown, TResponse = unknown>(
   return (await res.json()) as TResponse
 }
 
+
+
+
 export const addEquipment = async (data: CreateEquipmentPayload) => {
   return apiMethod("POST", "addequipments", data)
 }

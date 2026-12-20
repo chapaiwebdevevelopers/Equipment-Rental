@@ -24,8 +24,8 @@ export function FavoriteButton({
   const pathname = usePathname()
   const { data: session, isPending } = authClient.useSession()
   const userId = session?.user?.id ?? ""
-
   const queryKey = userId && equipmentId ? `${userId}:${equipmentId}` : ""
+  console.log(queryKey)
   const [favoriteState, setFavoriteState] = useState<{
     key: string
     favorited: boolean
@@ -33,6 +33,7 @@ export function FavoriteButton({
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
+
     if (!queryKey) return
 
     let cancelled = false
@@ -61,10 +62,14 @@ export function FavoriteButton({
     }
   }, [queryKey, userId, equipmentId])
 
+  
   const isChecking = Boolean(queryKey) && favoriteState?.key !== queryKey
-  const isFavorite = Boolean(
+  console.log("isChecking",isChecking)
+  const isFavorite =Boolean (
     queryKey && favoriteState?.key === queryKey && favoriteState.favorited
+    
   )
+  console.log("isFavorite:",isFavorite)
 
   async function handleToggle() {
     if (!userId) {

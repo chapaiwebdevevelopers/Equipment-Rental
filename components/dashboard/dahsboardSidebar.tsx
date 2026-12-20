@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { authClient, useSession } from "@/lib/auth-client"
-import { HouseArrowRight, LayoutDashboard, LogOut, PanelTopDashed, Plus, ToolCaseIcon, User, UserCheck2Icon, UserGroup } from "lucide-react"
+import { HouseArrowRight, LayoutDashboard, LogOut, PanelTopDashed, Plus, Screwdriver, Star, ToolCaseIcon, User, UserCheck2Icon, UserGroup } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -23,7 +23,9 @@ import { User2Icon } from "lucide-react/dist/lucide-react.suffixed.js"
 const menuItemsByRole = {
   customer:[
     {id:"dashboard", name : "Dashboard", url : "/dashboard/customer", icon:LayoutDashboard},
-    {id:"myprofile", name : "My Profile", url : "/dashboard/customer/myprofile", icon:User},
+    {id:"myfavorites", name : "My Favorites", url : "/dashboard/customer/favorites", icon:Star},
+    {id:"myrentals", name : "My Rentals", url : "/dashboard/customer/myrentals", icon:Screwdriver},
+    {id:"myprofile", name : "My Profile", url : "/dashboard/customer/profile", icon:User},
   ],
   owner:[
     {id:"dashboard", name : "Dashboard", url : "/dashboard/owner/", icon:LayoutDashboard},
