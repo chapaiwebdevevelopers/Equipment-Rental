@@ -10,6 +10,7 @@ import type {
   UpdateUserStatusPayload,
 } from "@/type"
 
+
 export const server =
   process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:5000"
 
@@ -156,3 +157,6 @@ export const updateEquipmentApi = async(data:updateEquipmentType)=>{
     }
   >("PATCH","equipments",data);
 }
+
+
+
