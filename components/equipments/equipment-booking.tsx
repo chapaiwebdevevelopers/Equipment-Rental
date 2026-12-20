@@ -37,6 +37,7 @@ export function EquipmentBooking({ equipment }: { equipment: EquipmentItem }) {
   const [start, setStart] = useState("")
   const [end, setEnd] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  
 
   // Default to today/current month after mount so the server and client
   // render the same empty inputs (no timezone hydration mismatch).
@@ -102,7 +103,7 @@ export function EquipmentBooking({ equipment }: { equipment: EquipmentItem }) {
 
     setIsSubmitting(true)
     try {
-      await createBooking({
+      const bookingResult = await createBooking({
         equipmentId: equipment.id || equipment._id || "",
         customerId: userId,
         ownerId: equipment.ownerId,
@@ -112,12 +113,21 @@ export function EquipmentBooking({ equipment }: { equipment: EquipmentItem }) {
         units: estimate.units,
         totalPrice: estimate.totalPrice,
       })
+      const bookingId =
+        bookingResult?.booking?.id || bookingResult?.insertedId || ""
 
       toast.success(
         "Booking request sent",
         `${estimate.units} ${
           estimate.unitLabel
         } for $${estimate.totalPrice.toFixed(2)}. The owner will review it.`
+      )
+      router.push(
+        bookingId
+          ? `/checkout/${encodeURIComponent(
+              equipment.id
+            )}?bookingId=${encodeURIComponent(bookingId)}`
+          : `/checkout/${encodeURIComponent(equipment.id)}`
       )
     } catch (error) {
       toast.error(
