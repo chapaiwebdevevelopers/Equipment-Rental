@@ -8,102 +8,14 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { getMethodApi } from "@/lib/api/equipment";
+import { EquipmentCondition, EquipmentItem } from "@/type";
 
-type EquipmentCondition = "New" | "Like New" | "Good" | "Fair";
+// type EquipmentCondition = "New" | "Like New" | "Good" | "Fair";
 
-interface FeaturedEquipmentItem {
-  id: string;
-  owner: string;
-  category: string;
-  title: string;
-  description: string;
-  price: string;
-  rentalType: string;
-  available: number;
-  condition: EquipmentCondition;
-  image: string;
-}
 
-const FEATURED_EQUIPMENTS: FeaturedEquipmentItem[] = [
-  {
-    id: "quyn-sexton-power-tools",
-    owner: "Quyn Sexton",
-    category: "Power Tools",
-    title: "Dolore ut explicabo",
-    description: "Adipisci in suscipit",
-    price: "$202.00",
-    rentalType: "daily",
-    available: 539,
-    condition: "New",
-    image:
-      "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "wanda-merritt-audio-lighting",
-    owner: "Wanda Merritt",
-    category: "Audio & Lighting",
-    title: "Voluptatem et autem",
-    description: "Ut quia aut enim et",
-    price: "$63.00",
-    rentalType: "daily",
-    available: 178,
-    condition: "Fair",
-    image:
-      "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "nayda-colon-generators-power",
-    owner: "Nayda Colon",
-    category: "Generators & Power",
-    title: "Voluptas alias hic q",
-    description: "Saepe ullamco magnam",
-    price: "$531.00",
-    rentalType: "monthly",
-    available: 609,
-    condition: "Fair",
-    image:
-      "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "bryar-wise-power-tools",
-    owner: "Bryar Wise",
-    category: "Power Tools",
-    title: "Natus nulla est itaq",
-    description: "Qui nisi nihil id ar",
-    price: "$197.00",
-    rentalType: "weekly",
-    available: 172,
-    condition: "Fair",
-    image:
-      "https://images.unsplash.com/photo-1572981779307-38b8cabb2407?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "jacob-gay-heavy-machinery",
-    owner: "Jacob Gay",
-    category: "Heavy Machinery",
-    title: "Qui ad odio ut eos",
-    description: "Debitis in et proide",
-    price: "$448.00",
-    rentalType: "monthly",
-    available: 489,
-    condition: "Like New",
-    image:
-      "https://images.unsplash.com/photo-1680463990599-9d318aaecf71?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "blossom-frederick-power-tools",
-    owner: "Blossom Frederick",
-    category: "Power Tools",
-    title: "Commodo commodi veli",
-    description: "Sequi dolores aut eo",
-    price: "$528.00",
-    rentalType: "monthly",
-    available: 5,
-    condition: "Good",
-    image:
-      "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=900&q=80",
-  },
-];
+
+
 
 function getConditionClass(condition: EquipmentCondition): string {
   switch (condition) {
@@ -128,7 +40,11 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-export function FeaturedEquipment() {
+export async function FeaturedEquipment() {
+  const FEATURED_EQUIPMENTS:EquipmentItem[] = await getMethodApi("equipments")
+  console.log(FEATURED_EQUIPMENTS)
+
+  
   return (
     <section aria-labelledby="featured-equipment-heading" className="py-14 md:py-20">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -162,16 +78,17 @@ export function FeaturedEquipment() {
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURED_EQUIPMENTS.map((item) => (
+        {FEATURED_EQUIPMENTS.map((item:EquipmentItem) => (
+          
           <article
             key={item.id}
             className="group flex flex-col overflow-hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs transition-shadow hover:shadow-lg hover:shadow-black/5 dark:border-white/15 dark:bg-[#1e1e1e]"
           >
             <div
               role="img"
-              aria-label={`${item.title} — ${item.category}`}
+              aria-label={`${item.name} — ${item.category}`}
               className="relative aspect-[16/10] w-full bg-gradient-to-br from-[#b7555a]/25 via-[#ffb700]/15 to-[#d9d9d9]/40 bg-cover bg-center dark:from-[#b7555a]/25 dark:via-[#ffb700]/10 dark:to-[#1e1e1e]"
-              style={{ backgroundImage: `url(${item.image})` }}
+              style={{ backgroundImage: `url(${item.imageUrl})` }}
             >
               <div
                 aria-hidden="true"
@@ -193,16 +110,16 @@ export function FeaturedEquipment() {
                   aria-hidden="true"
                   className="flex size-7 items-center justify-center rounded-full bg-[#b7555a] text-[10px] font-bold text-white ring-2 ring-white/30"
                 >
-                  {getInitials(item.owner)}
+                  {getInitials(item.ownerId)}
                 </span>
-                {item.owner}
+                {item.condition}
               </span>
             </div>
 
             <div className="flex flex-1 flex-col gap-4 p-5">
               <div className="space-y-1.5">
                 <h3 className="text-base font-bold text-[#000000] dark:text-white">
-                  {item.title}
+                  {item.name}
                 </h3>
                 <p className="text-sm text-[#979797]">{item.description}</p>
               </div>
@@ -210,13 +127,13 @@ export function FeaturedEquipment() {
               <div className="flex items-end justify-between gap-3 border-t border-[#d9d9d9]/70 pt-4 dark:border-white/10">
                 <div>
                   <p className="text-xl font-bold tracking-tight text-[#000000] dark:text-white">
-                    {item.price}
+                    {item.rentalPrice}
                     <span className="ml-1 text-xs font-medium text-[#979797]">
                       / {item.rentalType}
                     </span>
                   </p>
                   <p className="mt-1 text-xs text-[#979797]">
-                    {item.available} available
+                    {item.availableQuantity} available
                   </p>
                 </div>
 
@@ -232,7 +149,7 @@ export function FeaturedEquipment() {
               </div>
 
               <Link
-                href="/equipments"
+                href={`/equipments/${item._id}`}
                 className="mt-auto inline-flex items-center justify-between rounded-xl border border-[#d9d9d9] px-3.5 py-2 text-xs font-semibold text-[#000000] transition-colors group-hover:border-[#b7555a] group-hover:text-[#b7555a] dark:border-white/15 dark:text-white"
               >
                 <span className="inline-flex items-center gap-1.5">

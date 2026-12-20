@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { ShieldCheck } from "lucide-react"
 
 import { EquipmentCatalog } from "@/components/equipments/equipment-catalog"
+import { EQUIPMENT_CATEGORIES } from "@/const/features"
 
 export const metadata: Metadata = {
   title: "All Equipment | Equipment Rental",
@@ -9,7 +10,23 @@ export const metadata: Metadata = {
     "Browse all approved rental equipment. Search, filter, and sort tools, machinery, cameras, and event gear.",
 }
 
-export default function AllEquipmentPage() {
+type AllEquipmentPageProps = {
+  searchParams: Promise<{
+    category?: string | string[]
+  }>
+}
+
+export default async function AllEquipmentPage({
+  searchParams,
+}: AllEquipmentPageProps) {
+  const categoryParam = (await searchParams).category
+  const initialCategory =
+    typeof categoryParam === "string"
+      ? (EQUIPMENT_CATEGORIES.find(
+          (category) => category === categoryParam
+        ) ?? "")
+      : ""
+
   return (
     <div className="relative py-10 md:py-12">
       <div
@@ -43,7 +60,7 @@ export default function AllEquipmentPage() {
           </div>
         </div>
 
-        <EquipmentCatalog />
+        <EquipmentCatalog initialCategory={initialCategory} />
       </div>
     </div>
   )

@@ -72,10 +72,18 @@ function normalizeEquipments(raw: EquipmentsApiResponse): EquipmentItem[] {
   }))
 }
 
-export function EquipmentCatalog() {
+type EquipmentCatalogProps = {
+  initialCategory?: EquipmentCategory | ""
+}
+
+export function EquipmentCatalog({
+  initialCategory = "",
+}: EquipmentCatalogProps) {
   const [searchInput, setSearchInput] = useState("")
   const [searchQuery, setSearchQuery] = useState("")
-  const [category, setCategory] = useState<EquipmentCategory | "">("")
+  const [category, setCategory] = useState<EquipmentCategory | "">(
+    initialCategory
+  )
   const [rentalType, setRentalType] = useState<RentalType | "">("")
   const [minPrice, setMinPrice] = useState("")
   const [maxPrice, setMaxPrice] = useState("")

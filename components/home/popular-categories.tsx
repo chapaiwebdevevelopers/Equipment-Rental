@@ -1,62 +1,22 @@
+// "use client"
 import Link from "next/link";
 import {
   ArrowRight,
   Camera,
   Cpu,
   HardHat,
+  Icon,
   Music,
   Tractor,
   Truck,
   type LucideIcon,
 } from "lucide-react";
+import { EQUIPMENT_CATEGORIES } from "@/const/features";
 
-interface EquipmentCategoryItem {
-  name: string;
-  description: string;
-  icon: LucideIcon;
-  accentClass: string;
-}
 
-const EQUIPMENT_CATEGORIES: EquipmentCategoryItem[] = [
-  {
-    name: "Construction Equipment",
-    description: "Excavators, mixers, lifts, and heavy jobsite tools.",
-    icon: HardHat,
-    accentClass: "bg-[#b7555a]/10 text-[#b7555a]",
-  },
-  {
-    name: "Photography Equipment",
-    description: "Cameras, lenses, lighting, and studio gear.",
-    icon: Camera,
-    accentClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  },
-  {
-    name: "Vehicles & Transportation",
-    description: "Vans, trailers, and utility transport for any job.",
-    icon: Truck,
-    accentClass: "bg-[#ffb700]/20 text-[#7a5600] dark:text-[#ffb700]",
-  },
-  {
-    name: "Agriculture Equipment",
-    description: "Tractors, harvesters, and farm-ready machinery.",
-    icon: Tractor,
-    accentClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  },
-  {
-    name: "Electronics",
-    description: "Projectors, computers, audio, and testing devices.",
-    icon: Cpu,
-    accentClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
-  },
-  {
-    name: "Event Equipment",
-    description: "Staging, sound systems, seating, and party supplies.",
-    icon: Music,
-    accentClass: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  },
-];
 
-export function PopularCategories() {
+export async function PopularCategories() {
+  
   return (
     <section aria-labelledby="popular-categories-heading" className="py-14 md:py-20">
       <div className="max-w-2xl space-y-3">
@@ -81,26 +41,26 @@ export function PopularCategories() {
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {EQUIPMENT_CATEGORIES.map((category) => {
-          const Icon = category.icon;
+          
 
           return (
             <Link
-              key={category.name}
-              href="/equipments"
+              key={category}
+              href={`/equipments?category=${encodeURIComponent(category)}`}
               className="group flex flex-col gap-4 rounded-3xl border border-[#d9d9d9] bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#b7555a]/50 hover:shadow-lg hover:shadow-black/5 dark:border-white/15 dark:bg-[#1e1e1e]"
             >
               <span
-                className={`flex size-12 items-center justify-center rounded-2xl ${category.accentClass}`}
+                className={`flex size-12 items-center justify-center rounded-2xl ${category}`}
               >
-                <Icon className="size-6" aria-hidden="true" />
+                {/* <Icon className="size-6" aria-hidden="true" /> */}
               </span>
 
               <div className="space-y-1.5">
                 <h3 className="text-lg font-bold text-[#000000] dark:text-white">
-                  {category.name}
+                  {category}
                 </h3>
                 <p className="text-sm leading-relaxed text-[#979797]">
-                  {category.description}
+                  {category}
                 </p>
               </div>
 
