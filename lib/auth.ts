@@ -38,7 +38,36 @@ export const auth = betterAuth({
         required: false,
         input: true,
       },
-
+      phoneNumber: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      companyEmail: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      companyPhone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      companyWebsite: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      companyAddress: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      companyDescription: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
     changeEmail: {
       enabled: true,
