@@ -40,9 +40,18 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
+function truncateDescription(description: string, wordLimit = 20): string {
+  const words = description.trim().split(/\s+/)
+
+  if (words.length <= wordLimit) return description
+
+  return `${words.slice(0, wordLimit).join(" ")}...`
+}
+
 export async function FeaturedEquipment() {
-  const FEATURED_EQUIPMENTS:EquipmentItem[] = await getMethodApi("equipments")
-  console.log(FEATURED_EQUIPMENTS)
+  const FEATURED_EQUIPMENTS: EquipmentItem[] = await getMethodApi(
+    "equipments?approved=true"
+  )
 
   
   return (
@@ -121,7 +130,9 @@ export async function FeaturedEquipment() {
                 <h3 className="text-base font-bold text-[#000000] dark:text-white">
                   {item.name}
                 </h3>
-                <p className="text-sm text-[#979797]">{item.description}</p>
+                <p className="text-sm text-[#979797]">
+                  {truncateDescription(item.description)}
+                </p>
               </div>
 
               <div className="flex items-end justify-between gap-3 border-t border-[#d9d9d9]/70 pt-4 dark:border-white/10">
