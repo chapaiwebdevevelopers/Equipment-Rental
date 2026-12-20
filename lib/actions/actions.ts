@@ -21,8 +21,8 @@ export const apiMethod = async <TData = unknown, TResponse = unknown>(
 ): Promise<TResponse> => {
   const path = api.replace(/^\/+/, "")
   const hasBody = method !== "GET" && data !== undefined
-
-  const res = await fetch(`${server}/${path}`, {
+  const fUrl= `${server}/${path}`
+  const res = await fetch (fUrl, {
     method,
     headers: hasBody ? { "Content-Type": "application/json" } : undefined,
     body: hasBody ? JSON.stringify(data) : undefined,
