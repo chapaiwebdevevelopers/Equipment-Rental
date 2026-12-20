@@ -159,7 +159,7 @@ export type UpdateUserStatusPayload = {
 };
 export type UpdateUserRoles = {
   userId: string;
-  nextStatus: string;
+  nextRole: string;
 };
 export type updateEquipmentType = {
   equipmentId:string,

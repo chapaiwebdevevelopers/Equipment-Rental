@@ -8,8 +8,6 @@ import type {
   updateEquipmentType,
   UpdateUserRoles,
   UpdateUserStatusPayload,
-  UserRole,
-  UserStatus,
 } from "@/type"
 
 export const server =
@@ -116,14 +114,30 @@ export const updateUserStatus = async (
 ) => {
   console.log(data);
 
-  return apiMethod<UpdateUserStatusPayload>(
+  return apiMethod<
+    UpdateUserStatusPayload,
+    {
+      acknowledged?: boolean
+      matchedCount?: number
+      modifiedCount?: number
+      message?: string
+    }
+  >(
     "PATCH",
     "userstatus",
     data
   );
 };
 export const updateRoles = async(data:UpdateUserRoles)=>{
-return apiMethod<UpdateUserRoles>(
+return apiMethod<
+  UpdateUserRoles,
+  {
+    acknowledged?: boolean
+    matchedCount?: number
+    modifiedCount?: number
+    message?: string
+  }
+>(
     "PATCH",
     "updateroles",
     data
