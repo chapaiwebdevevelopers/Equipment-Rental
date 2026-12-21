@@ -1,9 +1,16 @@
+"use server";
+
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "../auth";
 
+type AuthFetchOptions = {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+};
+
 export const getSession = async()=>{
-  "use server";
   const session = await auth.api.getSession({
     headers: await headers()
   })
@@ -20,15 +27,22 @@ export const getToken=async()=>{
 }
 
 
-export const authFetch = async(api:string)=>{
+export const authFetch = async(api:string, options?: AuthFetchOptions)=>{
   const token = await getToken();
   const res = await fetch(api,{
+    method: options?.method,
     headers:{
-      authorization:`Bearer ${token}`
-    }
+      ...options?.headers,
+      authorization:`Bearer ${token}`,
+    },
+    body: options?.body,
   })
 
-  return res;
+  if (!res.ok) {
+    throw new Error(`Request failed (${res.status} ${res.statusText})`);
+  }
+
+  return await res.json();
 }
 
 export const requireRole = async(role:string)=>{

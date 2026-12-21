@@ -142,7 +142,8 @@ export function AddEquipmentForm({
         `${payload.name} has been updated successfully.`
       );
     } else {
-      await addEquipment(payload);
+      const isUpdate = await addEquipment(payload);
+      // If(isUpdate.a)
       toast.success(
         "Equipment submitted!",
         `${payload.name} has been submitted with ${payload.status} status.`

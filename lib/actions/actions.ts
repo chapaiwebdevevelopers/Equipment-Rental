@@ -3,12 +3,14 @@ import type {
   CreateBookingPayload,
   CreateBookingResponse,
   CreateEquipmentPayload,
+  EquipmentStatus,
   RentalStatus,
  
   updateEquipmentType,
   UpdateUserRoles,
   UpdateUserStatusPayload,
 } from "@/type"
+import { authFetch } from "./roles"
 
 
 export const server =
@@ -20,19 +22,13 @@ export const apiMethod = async <TData = unknown, TResponse = unknown>(
   data?: TData
 ): Promise<TResponse> => {
   const path = api.replace(/^\/+/, "")
+  
   const hasBody = method !== "GET" && data !== undefined
-  const fUrl= `${server}/${path}`
-  const res = await fetch (fUrl, {
+  return await authFetch(`${server}/${path}`, {
     method,
     headers: hasBody ? { "Content-Type": "application/json" } : undefined,
     body: hasBody ? JSON.stringify(data) : undefined,
-  })
-
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status} ${res.statusText})`)
-  }
-
-  return (await res.json()) as TResponse
+  }) as TResponse
 }
 
 
@@ -41,9 +37,7 @@ export const apiMethod = async <TData = unknown, TResponse = unknown>(
 export const addEquipment = async (data: CreateEquipmentPayload) => {
   return apiMethod("POST", "addequipments", data)
 }
-// TODO(backend): implement `PUT /equipments/:id` in rentalbackend/index.js.
-// The call below is the intended contract with the server; it is disabled until
-// the endpoint exists. See rentalbackend/BACKEND_TASKS.md for the full spec.
+
 export const updateEquipment = async (
   id: string,
   data: CreateEquipmentPayload
@@ -146,16 +140,19 @@ return apiMethod<
 }
 
 export const updateEquipmentApi = async(data:updateEquipmentType)=>{
-  console.log(data)
   return apiMethod<
-    updateEquipmentType,
+    { status: EquipmentStatus },
     {
       acknowledged?: boolean
       matchedCount?: number
       modifiedCount?: number
       message?: string
     }
-  >("PATCH","equipments",data);
+  >(
+    "PUT",
+    `equipments/${encodeURIComponent(data.equipmentId)}`,
+    { status: data.nextStatus }
+  );
 }
 
 

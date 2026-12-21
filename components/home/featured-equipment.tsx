@@ -87,10 +87,10 @@ export async function FeaturedEquipment() {
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURED_EQUIPMENTS.map((item:EquipmentItem) => (
+        {FEATURED_EQUIPMENTS.map((item:EquipmentItem,index:number) => (
           
           <article
-            key={item.id}
+            key={index}
             className="group flex flex-col overflow-hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs transition-shadow hover:shadow-lg hover:shadow-black/5 dark:border-white/15 dark:bg-[#1e1e1e]"
           >
             <div
