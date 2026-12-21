@@ -637,7 +637,7 @@ export function OwnerEquipmentRentals() {
       </div>
 
       {/* Desktop Table View (>= lg) */}
-      <div className="hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs lg:block dark:border-white/15 dark:bg-[#1e1e1e]">
+      <div className="hidden overflow-x-auto rounded-3xl border border-[#d9d9d9] bg-white shadow-xs lg:block dark:border-white/15 dark:bg-[#1e1e1e]">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[#d9d9d9] bg-[#f5f5f5]/80 text-xs font-semibold tracking-wider text-[#979797] uppercase dark:border-white/10 dark:bg-[#0d0d0d]/60">

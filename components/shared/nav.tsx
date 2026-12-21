@@ -29,7 +29,7 @@ const navLinks = [
   { href: "/equipments", label: "All Equipment" },
   { href: "/about", label: "About Us" }, // optional per spec
   { href: "/contact", label: "Contact Us" }, // optional per spec
-  { href: "/how-it-works", label: "How it works" }, // optional per spec
+  { href: "/features", label: "Features" }, // optional per spec
 ]
 
 // shadcn/ui Button; palette accent kept via Tailwind (no custom CSS).

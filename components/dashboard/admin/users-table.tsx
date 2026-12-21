@@ -555,7 +555,7 @@ export function UsersTable() {
         </div>
 
         {/* Desktop Table View (>= lg) */}
-        <div className="hidden lg:block">
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[#d9d9d9]/80 bg-[#f5f5f5]/70 text-[11px] font-semibold tracking-wider text-[#979797] uppercase dark:border-white/10 dark:bg-[#0d0d0d]/60">
