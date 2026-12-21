@@ -144,7 +144,9 @@ const CustomerFavourites = () => {
 
       try {
         const response = await getMethodApi<RawFavorite[]>(
-          `favorites?userId=${encodeURIComponent(userId)}`
+          `favorites?userId=${encodeURIComponent(userId)}`,
+          "GET",
+          true
         )
         if (cancelled) return
 

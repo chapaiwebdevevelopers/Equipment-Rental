@@ -183,7 +183,11 @@ export function UsersTable() {
     setIsLoading(true)
     setFetchError(null)
     try {
-      const response = await getMethodApi<UsersApiResponse>("users")
+      const response = await getMethodApi<UsersApiResponse>(
+        "users",
+        "GET",
+        true
+      )
       setUsers(normalizeUsers(response))
     } catch (error) {
       console.error("Failed to load users:", error)
@@ -273,6 +277,8 @@ export function UsersTable() {
       user.email.toLowerCase().includes(query)
     return matchesRole && matchesStatus && matchesQuery
   })
+console.log(filteredUsers)
+
 
   const stats = [
     {

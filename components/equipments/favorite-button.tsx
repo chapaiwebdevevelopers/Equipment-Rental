@@ -40,7 +40,9 @@ export function FavoriteButton({
     getMethodApi<{ favorited?: boolean }>(
       `favorites/status?userId=${encodeURIComponent(
         userId
-      )}&equipmentId=${encodeURIComponent(equipmentId)}`
+      )}&equipmentId=${encodeURIComponent(equipmentId)}`,
+      "GET",
+      true
     )
       .then((result) => {
         if (!cancelled) {

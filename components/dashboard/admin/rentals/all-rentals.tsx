@@ -370,7 +370,11 @@ export function AllRentals() {
     setIsLoading(true)
     setFetchError(null)
     try {
-      const response = await getMethodApi<BookingsApiResponse>("bookings")
+      const response = await getMethodApi<BookingsApiResponse>(
+        "bookings",
+        "GET",
+        true
+      )
       setBookings(normalizeBookings(response))
     } catch (error) {
       console.error("Failed to load all rentals:", error)

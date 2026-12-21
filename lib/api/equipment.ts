@@ -1,11 +1,20 @@
 import type { GETMETHOD } from "@/type"
 import { server } from "@/lib/actions/actions"
+import { authFetch } from "@/lib/actions/roles"
 
 export const getMethodApi = async <TResponse = unknown>(
   api: string,
-  method: GETMETHOD = "GET"
+  method: GETMETHOD = "GET",
+  authenticated = false
 ): Promise<TResponse> => {
   const path = api.replace(/^\/+/, "")
+
+  if (authenticated) {
+    return (await authFetch(`${server}/${path}`, {
+      method,
+    })) as TResponse
+  }
+
   const res = await fetch(`${server}/${path}`, {
     method,
     cache: "no-store",

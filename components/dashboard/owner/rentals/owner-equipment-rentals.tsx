@@ -205,7 +205,9 @@ export function OwnerEquipmentRentals() {
     setFetchError(null)
     try {
       const response = await getMethodApi<BookingsApiResponse>(
-        `bookings?ownerId=${encodeURIComponent(ownerId)}`
+        `bookings?ownerId=${encodeURIComponent(ownerId)}`,
+        "GET",
+        true
       )
       setBookings(normalizeBookings(response))
     } catch (error) {
