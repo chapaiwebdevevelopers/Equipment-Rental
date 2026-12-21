@@ -48,10 +48,25 @@ function truncateDescription(description: string, wordLimit = 20): string {
   return `${words.slice(0, wordLimit).join(" ")}...`
 }
 
+const FEATURED_EQUIPMENT_LIMIT = 6;
+
+function getCreatedAtTime(value?: string): number {
+  if (!value) return 0;
+  const time = Date.parse(value);
+  return Number.isNaN(time) ? 0 : time;
+}
+
 export async function FeaturedEquipment() {
   const FEATURED_EQUIPMENTS: EquipmentItem[] = await getMethodApi(
-    "equipments?approved=true"
-  )
+    "equipments?approved=true&sort=recent"
+  );
+
+  const recentEquipments = [...(FEATURED_EQUIPMENTS ?? [])]
+    .sort(
+      (a, b) =>
+        getCreatedAtTime(b.createdAt) - getCreatedAtTime(a.createdAt)
+    )
+    .slice(0, FEATURED_EQUIPMENT_LIMIT);
 
   
   return (
@@ -87,10 +102,9 @@ export async function FeaturedEquipment() {
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURED_EQUIPMENTS.map((item:EquipmentItem,index:number) => (
-          
+        {recentEquipments.map((item: EquipmentItem, index: number) => (
           <article
-            key={index}
+            key={item._id || item.id || index}
             className="group flex flex-col overflow-hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs transition-shadow hover:shadow-lg hover:shadow-black/5 dark:border-white/15 dark:bg-[#1e1e1e]"
           >
             <div
