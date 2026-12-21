@@ -1,12 +1,17 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { ObjectId } from "mongodb"
 import { AlertCircle, ArrowLeft } from "lucide-react"
 import { notFound } from "next/navigation"
 
-import { EquipmentDetails } from "@/components/equipments/equipment-details"
+import {
+  EquipmentDetails,
+  type OwnerCompanyInfo,
+} from "@/components/equipments/equipment-details"
 import { buttonVariants } from "@/components/ui/button"
 import { requireAuth } from "@/lib/actions/roles"
 import { getMethodApi } from "@/lib/api/equipment"
+import { db } from "@/lib/db"
 import { cn } from "@/lib/utils"
 import type { EquipmentItem } from "@/type"
 
@@ -24,6 +29,35 @@ async function getEquipment(id: string): Promise<EquipmentItem> {
     id: equipment.id || equipment._id || id,
     rentalPrice: Number(equipment.rentalPrice ?? 0),
     availableQuantity: Number(equipment.availableQuantity ?? 0),
+  }
+}
+
+async function getOwnerInfo(
+  ownerId: string
+): Promise<OwnerCompanyInfo | null> {
+  const id = ownerId.trim()
+  if (!id || !ObjectId.isValid(id)) return null
+
+  const owner = await db
+    .collection("user")
+    .findOne({ _id: new ObjectId(id) })
+  if (!owner) return null
+
+  const toText = (value: unknown) =>
+    typeof value === "string" ? value : ""
+
+  return {
+    name: toText(owner.name),
+    businessName: toText(owner.businessName),
+    phone: toText(owner.phone),
+    address: toText(owner.address),
+    bio: toText(owner.bio),
+    companyName: toText(owner.companyName),
+    companyEmail: toText(owner.companyEmail),
+    companyPhone: toText(owner.companyPhone),
+    companyWebsite: toText(owner.companyWebsite),
+    companyAddress: toText(owner.companyAddress),
+    companyDescription: toText(owner.companyDescription),
   }
 }
 
@@ -90,5 +124,12 @@ export default async function EquipmentDetailsPage({
     )
   }
 
-  return <EquipmentDetails equipment={equipment} />
+  let owner: OwnerCompanyInfo | null = null
+  try {
+    owner = await getOwnerInfo(equipment.ownerId)
+  } catch (error) {
+    console.error("Failed to load owner company information:", error)
+  }
+
+  return <EquipmentDetails equipment={equipment} owner={owner} />
 }

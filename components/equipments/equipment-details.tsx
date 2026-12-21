@@ -1,18 +1,22 @@
-
-
+import type { ReactNode } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
   Boxes,
+  Building2,
   CalendarDays,
   CheckCircle2,
   DollarSign,
   FileText,
+  Globe,
   Layers,
+  Mail,
   MapPin,
+  Phone,
   ShieldCheck,
   Tag,
   Wrench,
+  type LucideIcon,
 } from "lucide-react"
 
 import { EquipmentBooking } from "@/components/equipments/equipment-booking"
@@ -22,7 +26,20 @@ import { isValidHttpUrl } from "@/lib/auth/validation"
 import { getEquipmentAvailability } from "@/lib/equipment-display"
 import { cn } from "@/lib/utils"
 import type { EquipmentItem } from "@/type"
-import { useSession } from "@/lib/auth-client"
+
+export type OwnerCompanyInfo = {
+  name?: string | null
+  businessName?: string | null
+  phone?: string | null
+  address?: string | null
+  bio?: string | null
+  companyName?: string | null
+  companyEmail?: string | null
+  companyPhone?: string | null
+  companyWebsite?: string | null
+  companyAddress?: string | null
+  companyDescription?: string | null
+}
 
 function formatDate(value?: string | null): string {
   if (!value) return "Not available"
@@ -37,12 +54,222 @@ function formatDate(value?: string | null): string {
   })
 }
 
-export function EquipmentDetails({ equipment }: { equipment: EquipmentItem }) {
+function CompanyInfoItem({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: LucideIcon
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
+      <Icon
+        className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
+        aria-hidden="true"
+      />
+      <div className="min-w-0">
+        <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
+          {label}
+        </dt>
+        <dd className="mt-0.5 font-medium break-words text-[#000000] dark:text-white">
+          {children}
+        </dd>
+      </div>
+    </div>
+  )
+}
+
+function SummaryHighlight({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: LucideIcon
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <div className="rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-4 transition-colors hover:border-[#b7555a]/40 dark:border-white/10 dark:bg-[#0d0d0d] dark:hover:border-[#b7555a]/50">
+      <span className="flex size-9 items-center justify-center rounded-xl bg-[#b7555a]/10 text-[#b7555a]">
+        <Icon className="size-4" aria-hidden="true" />
+      </span>
+      <dt className="mt-3 text-[10px] font-semibold tracking-wider text-[#979797] uppercase">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-base font-semibold break-words text-[#000000] dark:text-white">
+        {children}
+      </dd>
+    </div>
+  )
+}
+
+function SummaryInfo({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: LucideIcon
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#b7555a]/10 text-[#b7555a]">
+        <Icon className="size-3.5" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <dt className="text-[10px] font-semibold tracking-wider text-[#979797] uppercase">
+          {label}
+        </dt>
+        <dd className="mt-0.5 text-sm font-medium break-words text-[#000000] dark:text-white">
+          {children}
+        </dd>
+      </div>
+    </div>
+  )
+}
+
+function OwnerCompanyCard({
+  ownerName,
+  companyName,
+  companyDescription,
+  companyEmail,
+  companyPhone,
+  companyWebsite,
+  hasValidWebsite,
+  companyAddress,
+}: {
+  ownerName: string
+  companyName: string
+  companyDescription: string
+  companyEmail: string
+  companyPhone: string
+  companyWebsite: string
+  hasValidWebsite: boolean
+  companyAddress: string
+}) {
+  return (
+    <div className="space-y-4 rounded-3xl border border-[#d9d9d9] bg-white p-6 shadow-xs dark:border-white/15 dark:bg-[#1e1e1e]">
+      <div className="flex items-center gap-2 border-b border-[#d9d9d9]/70 pb-4 dark:border-white/10">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#b7555a]/10 text-[#b7555a]">
+          <Building2 className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <span className="block text-xs font-semibold tracking-wider text-[#b7555a] uppercase">
+            Company Information
+          </span>
+          <h2 className="truncate text-base font-semibold text-[#000000] dark:text-white">
+            {companyName || "Owner Company"}
+          </h2>
+        </div>
+      </div>
+
+      {ownerName && (
+        <p className="text-xs text-[#979797]">
+          Listed by{" "}
+          <span className="font-medium text-[#000000] dark:text-white">
+            {ownerName}
+          </span>
+        </p>
+      )}
+
+      {companyDescription && (
+        <p className="text-sm leading-relaxed whitespace-pre-line text-[#000000]/85 dark:text-white/85">
+          {companyDescription}
+        </p>
+      )}
+
+      {(companyEmail || companyPhone || companyWebsite || companyAddress) && (
+        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          {companyEmail && (
+            <CompanyInfoItem icon={Mail} label="Company Email">
+              <a
+                href={`mailto:${companyEmail}`}
+                className="break-all transition-colors hover:text-[#b7555a]"
+              >
+                {companyEmail}
+              </a>
+            </CompanyInfoItem>
+          )}
+
+          {companyPhone && (
+            <CompanyInfoItem icon={Phone} label="Company Phone">
+              <a
+                href={`tel:${companyPhone}`}
+                className="break-words transition-colors hover:text-[#b7555a]"
+              >
+                {companyPhone}
+              </a>
+            </CompanyInfoItem>
+          )}
+
+          {companyWebsite && (
+            <CompanyInfoItem icon={Globe} label="Company Website">
+              {hasValidWebsite ? (
+                <a
+                  href={companyWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="break-all transition-colors hover:text-[#b7555a]"
+                >
+                  {companyWebsite}
+                </a>
+              ) : (
+                <span className="break-all">{companyWebsite}</span>
+              )}
+            </CompanyInfoItem>
+          )}
+
+          {companyAddress && (
+            <CompanyInfoItem icon={MapPin} label="Company Address">
+              {companyAddress}
+            </CompanyInfoItem>
+          )}
+        </dl>
+      )}
+    </div>
+  )
+}
+
+export function EquipmentDetails({
+  equipment,
+  owner = null,
+}: {
+  equipment: EquipmentItem
+  owner?: OwnerCompanyInfo | null
+}) {
   const availability = getEquipmentAvailability(equipment)
   const validImage = Boolean(
     equipment.imageUrl && isValidHttpUrl(equipment.imageUrl)
   )
 
+  const ownerName = owner?.name?.trim() || ""
+  const companyName =
+    owner?.companyName?.trim() || owner?.businessName?.trim() || ""
+  const companyDescription =
+    owner?.companyDescription?.trim() ||
+    (companyName ? owner?.bio?.trim() || "" : "")
+  const companyEmail = owner?.companyEmail?.trim() || ""
+  const companyPhone =
+    owner?.companyPhone?.trim() ||
+    (companyName ? owner?.phone?.trim() || "" : "")
+  const companyAddress =
+    owner?.companyAddress?.trim() ||
+    (companyName ? owner?.address?.trim() || "" : "")
+  const companyWebsite = owner?.companyWebsite?.trim() || ""
+  const hasValidWebsite = Boolean(
+    companyWebsite && isValidHttpUrl(companyWebsite)
+  )
+  const hasCompanyInfo = Boolean(
+    companyName ||
+      companyEmail ||
+      companyPhone ||
+      companyWebsite ||
+      companyAddress ||
+      owner?.companyDescription?.trim()
+  )
 
   return (
     <div className="relative py-10 md:py-12">
@@ -64,8 +291,8 @@ export function EquipmentDetails({ equipment }: { equipment: EquipmentItem }) {
         </Link>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Left column */}
-          <div className="space-y-6 lg:col-span-8">
+          {/* Main content column */}
+          <div className="space-y-6 lg:order-1 lg:col-span-8">
             <div className="overflow-hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs dark:border-white/15 dark:bg-[#1e1e1e]">
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f5f5f5] dark:bg-[#0d0d0d]">
                 {validImage ? (
@@ -158,159 +385,117 @@ export function EquipmentDetails({ equipment }: { equipment: EquipmentItem }) {
                 </p>
               </div>
             )}
+
+            {hasCompanyInfo && (
+              <OwnerCompanyCard
+                ownerName={ownerName}
+                companyName={companyName}
+                companyDescription={companyDescription}
+                companyEmail={companyEmail}
+                companyPhone={companyPhone}
+                companyWebsite={companyWebsite}
+                hasValidWebsite={hasValidWebsite}
+                companyAddress={companyAddress}
+              />
+            )}
           </div>
 
-          {/* Right summary column */}
-          <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
-            <div className="space-y-5 rounded-3xl border border-[#d9d9d9] bg-white p-6 shadow-xs dark:border-white/15 dark:bg-[#1e1e1e]">
-              <div className="space-y-2 border-b border-[#d9d9d9]/70 pb-4 dark:border-white/10">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#b7555a] uppercase">
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-full bg-[#ffb700]"
+          {/* Booking and summary column */}
+          <div className="space-y-6 lg:order-2 lg:col-span-4">
+            <EquipmentBooking equipment={equipment} />
+
+            <div className="overflow-hidden rounded-3xl border border-[#d9d9d9] bg-white shadow-xs dark:border-white/15 dark:bg-[#1e1e1e]">
+              <div className="relative overflow-hidden border-b border-[#d9d9d9]/70 bg-gradient-to-br from-[#b7555a]/10 via-[#fff8f6] to-[#ffb700]/15 p-5 dark:border-white/10 dark:from-[#b7555a]/20 dark:via-[#1e1e1e] dark:to-[#ffb700]/10">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-[#b7555a]/10 blur-3xl dark:bg-[#b7555a]/20"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-20 left-1/3 size-40 rounded-full bg-[#ffb700]/15 blur-3xl"
+                />
+
+                <div className="relative space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-[#b7555a] uppercase">
+                      <span
+                        aria-hidden="true"
+                        className="size-2 rounded-full bg-[#ffb700]"
+                      />
+                      Rental Summary
+                    </span>
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+                        availability.badgeClass
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          availability.dotClass
+                        )}
+                      />
+                      {availability.label}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="text-3xl font-bold tracking-tight text-[#000000] dark:text-white">
+                      ${equipment.rentalPrice.toFixed(2)}
+                    </span>
+                    <span className="text-sm font-medium text-[#979797]">
+                      / {equipment.rentalType}
+                    </span>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-[#979797]">
+                    Key rental details for this equipment at a glance.
+                  </p>
+
+                  <FavoriteButton
+                    equipmentId={equipment.id || equipment._id || ""}
                   />
-                  Rental Summary
-                </span>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-bold text-[#b7555a]">
-                    ${equipment.rentalPrice.toFixed(2)}
-                  </span>
-                  <span className="text-sm font-medium text-[#979797]">
-                    / {equipment.rentalType}
-                  </span>
                 </div>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-                    availability.badgeClass
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-1.5 rounded-full",
-                      availability.dotClass
-                    )}
-                  />
-                  {availability.label}
-                </span>
               </div>
 
-              <FavoriteButton
-                equipmentId={equipment.id || equipment._id || ""}
-              />
+              <div className="p-5">
+                <dl className="grid grid-cols-2 gap-2.5">
+                  <SummaryHighlight icon={Layers} label="Category">
+                    {equipment.category}
+                  </SummaryHighlight>
 
-              <dl className="space-y-3 text-sm">
-                <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
-                  <Layers
-                    className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
-                      Category
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#000000] dark:text-white">
-                      {equipment.category}
-                    </dd>
-                  </div>
-                </div>
+                  <SummaryHighlight icon={DollarSign} label="Rental Type">
+                    {equipment.rentalType}
+                  </SummaryHighlight>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
-                  <DollarSign
-                    className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
-                      Rental Type
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#000000] dark:text-white">
-                      {equipment.rentalType}
-                    </dd>
-                  </div>
-                </div>
+                  <SummaryHighlight icon={Boxes} label="Available Quantity">
+                    {equipment.availableQuantity}
+                  </SummaryHighlight>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
-                  <Boxes
-                    className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
-                      Available Quantity
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#000000] dark:text-white">
-                      {equipment.availableQuantity}
-                    </dd>
-                  </div>
-                </div>
+                  <SummaryHighlight icon={CheckCircle2} label="Condition">
+                    {equipment.condition}
+                  </SummaryHighlight>
+                </dl>
+              </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
-                  <CheckCircle2
-                    className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
-                      Condition
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#000000] dark:text-white">
-                      {equipment.condition}
-                    </dd>
-                  </div>
-                </div>
+              <dl className="space-y-3 border-t border-[#d9d9d9]/70 bg-[#fafafa] px-5 py-4 dark:border-white/10 dark:bg-[#0d0d0d]">
+                <SummaryInfo icon={Tag} label="Brand & Model">
+                  {[equipment.brand, equipment.model]
+                    .filter(Boolean)
+                    .join(" · ") || "—"}
+                </SummaryInfo>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
-                  <Tag
-                    className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
-                      Brand &amp; Model
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#000000] dark:text-white">
-                      {[equipment.brand, equipment.model]
-                        .filter(Boolean)
-                        .join(" • ") || "—"}
-                    </dd>
-                  </div>
-                </div>
+                <SummaryInfo icon={MapPin} label="Location">
+                  {equipment.location || "Location not specified"}
+                </SummaryInfo>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
-                  <MapPin
-                    className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
-                      Location
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#000000] dark:text-white">
-                      {equipment.location || "Location not specified"}
-                    </dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 rounded-2xl border border-[#d9d9d9]/80 bg-[#fafafa] p-3 dark:border-white/10 dark:bg-[#0d0d0d]">
-                  <CalendarDays
-                    className="mt-0.5 size-4 shrink-0 text-[#b7555a]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-[11px] font-semibold tracking-wider text-[#979797] uppercase">
-                      Listed On
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-[#000000] dark:text-white">
-                      {formatDate(equipment.createdAt)}
-                    </dd>
-                  </div>
-                </div>
+                <SummaryInfo icon={CalendarDays} label="Listed On">
+                  {formatDate(equipment.createdAt)}
+                </SummaryInfo>
               </dl>
             </div>
-
-            <EquipmentBooking equipment={equipment} />
           </div>
         </div>
       </div>
