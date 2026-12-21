@@ -34,7 +34,7 @@ export default function EquipmentsPage() {
         </div>
 
         <Link
-          href="/dashboard/owner/add"
+          href="/dashboard/owner/addequipment"
           className={cn(
             buttonVariants({ size: "lg" }),
             "h-11 rounded-full bg-[#b7555a] px-6 text-sm font-semibold text-white shadow-md shadow-[#b7555a]/25 transition-all hover:bg-[#b7555a]/90"

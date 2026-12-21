@@ -176,7 +176,7 @@ export function EquipmentsTable() {
         </p>
       </div>
       <Link
-        href="/dashboard/owner/add"
+        href="/dashboard/owner/addequipment"
         className={cn(
           buttonVariants({ size: "sm" }),
           "mt-1 h-9 rounded-full bg-[#b7555a] px-4 text-xs font-semibold text-white hover:bg-[#b7555a]/90"
