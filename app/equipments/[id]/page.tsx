@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 
 import { EquipmentDetails } from "@/components/equipments/equipment-details"
 import { buttonVariants } from "@/components/ui/button"
+import { requireAuth } from "@/lib/actions/roles"
 import { getMethodApi } from "@/lib/api/equipment"
 import { cn } from "@/lib/utils"
 import type { EquipmentItem } from "@/type"
@@ -51,6 +52,8 @@ export default async function EquipmentDetailsPage({
   params,
 }: EquipmentDetailsPageProps) {
   const { id } = await params
+
+  await requireAuth(`/equipments/${encodeURIComponent(id)}`)
 
   let equipment: EquipmentItem
   try {

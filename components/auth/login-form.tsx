@@ -21,6 +21,24 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { LoginFormProps } from "@/type";
 
+const ROLE_ACCOUNTS = [
+  {
+    role: "Owner",
+    email: "Owner@gmail.com",
+    password: "Owner@gmail.com",
+  },
+  {
+    role: "Admin",
+    email: "Admin@gmail.com",
+    password: "Admin@gmail.com",
+  },
+  {
+    role: "Customer",
+    email: "Customer@gmail.com",
+    password: "Customer@gmail.com",
+  },
+] as const;
+
 export function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
   const router = useRouter();
   const { data: session, isPending: isSessionPending } = authClient.useSession();
@@ -32,23 +50,14 @@ export function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function attemptSignIn(loginEmail: string, loginPassword: string) {
     setErrorMessage(null);
-
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !password) {
-      const msg = "Please enter both your email address and password.";
-      setErrorMessage(msg);
-      toast.error("Login incomplete", msg);
-      return;
-    }
-
     setIsSubmitting(true);
+
     try {
       const { error } = await authClient.signIn.email({
-        email: trimmedEmail,
-        password,
+        email: loginEmail,
+        password: loginPassword,
         rememberMe,
       });
 
@@ -71,6 +80,24 @@ export function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      const msg = "Please enter both your email address and password.";
+      setErrorMessage(msg);
+      toast.error("Login incomplete", msg);
+      return;
+    }
+
+    await attemptSignIn(trimmedEmail, password);
+  }
+
+  async function handleRoleLogin(account: (typeof ROLE_ACCOUNTS)[number]) {
+    await attemptSignIn(account.email, account.password);
   }
 
   if (!isSessionPending && session?.user) {
@@ -229,6 +256,27 @@ export function LoginForm({ callbackUrl = "/" }: LoginFormProps) {
           </>
         )}
       </Button>
+
+      <div className="space-y-2.5">
+        <p className="text-center text-xs font-medium text-[#979797]">
+          Quick login by role
+        </p>
+        <div className="grid grid-cols-3 gap-2">
+          {ROLE_ACCOUNTS.map((account) => (
+            <Button
+              key={account.role}
+              type="button"
+              variant="outline"
+              size="lg"
+              disabled={isSubmitting}
+              onClick={() => void handleRoleLogin(account)}
+              className="h-10 rounded-full border-[#d9d9d9] text-xs font-semibold text-[#000000] hover:border-[#b7555a] hover:bg-[#b7555a]/5 hover:text-[#b7555a] dark:border-white/15 dark:text-white"
+            >
+              {account.role}
+            </Button>
+          ))}
+        </div>
+      </div>
 
       <div className="relative flex items-center gap-3">
         <Separator className="flex-1 bg-[#d9d9d9] dark:bg-white/10" />

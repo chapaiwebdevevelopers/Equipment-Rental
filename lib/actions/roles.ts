@@ -45,6 +45,14 @@ export const authFetch = async(api:string, options?: AuthFetchOptions)=>{
   return await res.json();
 }
 
+export const requireAuth = async(callbackUrl = "/")=>{
+  const session = await getSession()
+  if (!session) {
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`)
+  }
+  return session
+}
+
 export const requireRole = async(role:string)=>{
   const session = await getSession()
   if (!session || session?.user.role !==role){
